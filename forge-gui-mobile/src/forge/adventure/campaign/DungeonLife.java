@@ -12,6 +12,14 @@ public final class DungeonLife {
     private DungeonLife() {
     }
 
+    /** Event rules override campaign life; only ordinary campaign matches reset stored life. */
+    public static int prepareStartingLife(AdventurePlayer player, boolean campaign, boolean persistentMap,
+                                          Integer eventStartingLife) {
+        if (eventStartingLife != null) return eventStartingLife;
+        if (campaign && !persistentMap) player.resetToMaxLife();
+        return player.getLife();
+    }
+
     public static boolean shouldAutoHealLocation(String rootType, boolean persistentMap, boolean activeCampaign) {
         return ("town".equals(rootType) || "capital".equals(rootType)) && !(activeCampaign && persistentMap);
     }

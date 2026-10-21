@@ -19,6 +19,38 @@ public class DungeonLifeTest extends AdventureTestBase {
     }
 
     @Test
+    public void ordinaryDuelsResetStoredLifeToMaximum() {
+        AdventurePlayer player = player();
+        for (int life : new int[] {4, 25}) {
+            player.setLife(life);
+            assertEquals(DungeonLife.prepareStartingLife(player, true, false, null), 12);
+            assertEquals(player.getLife(), 12);
+        }
+    }
+
+    @Test
+    public void persistentDuelsPreserveStoredLife() {
+        AdventurePlayer player = player();
+        for (int life : new int[] {4, 25}) {
+            player.setLife(life);
+            assertEquals(DungeonLife.prepareStartingLife(player, true, true, null), life);
+            assertEquals(player.getLife(), life);
+        }
+    }
+
+    @Test
+    public void limitedAndOtherPlanesRetainTheirLifeRules() {
+        AdventurePlayer player = player();
+        player.setLife(4);
+        assertEquals(DungeonLife.prepareStartingLife(player, true, false, 20), 20);
+        assertEquals(player.getLife(), 4);
+        assertEquals(DungeonLife.prepareStartingLife(player, true, true, 20), 20);
+        assertEquals(player.getLife(), 4);
+        assertEquals(DungeonLife.prepareStartingLife(player, false, false, null), 4);
+        assertEquals(player.getLife(), 4);
+    }
+
+    @Test
     public void enteringTheDungeonStartsAtMaximumLife() {
         AdventurePlayer player = player();
         player.setLife(4);

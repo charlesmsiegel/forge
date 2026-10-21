@@ -546,7 +546,8 @@ public class DuelScene extends ForgeScene {
         playerObject.setAvatarIndex(playerAvatarKey);
         humanPlayer.setPlayer(playerObject);
         humanPlayer.setTeamNumber(0);
-        humanPlayer.setStartingLife(eventData != null ? eventData.eventRules.startingLife : advPlayer.getLife());
+        humanPlayer.setStartingLife(DungeonLife.prepareStartingLife(advPlayer, campaign.isActive(),
+                MapStage.getInstance().isPersistentLifeMap(), eventData != null ? eventData.eventRules.startingLife : null));
         if (eventData == null || eventData.eventRules.allowsShards)
             humanPlayer.setManaShards(advPlayer.getShards());
 
