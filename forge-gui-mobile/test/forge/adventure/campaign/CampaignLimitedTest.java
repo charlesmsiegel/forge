@@ -25,6 +25,39 @@ public class CampaignLimitedTest extends AdventureTestBase {
         return event;
     }
     private AdventurePlayer player() { return newPlayer(deckOf(card("Island", "TMP"), 40)); }
+    @Test public void repeatedFinalizationRecordsEachRegisteredEventOnlyOnce() {
+        AdventurePlayer player = forge.adventure.util.Current.player();
+        var oldEvents = new java.util.ArrayList<>(player.getEvents());
+        var oldStatistics = player.getStatistic().save();
+        oldStatistics.storeObject("completedEvents", new java.util.ArrayList<>(
+                (java.util.List<?>) oldStatistics.readObject("completedEvents")));
+        oldStatistics.storeObject("winLossRecord", new java.util.HashMap<>(
+                (java.util.Map<?, ?>) oldStatistics.readObject("winLossRecord")));
+        player.getEvents().clear();
+        player.getStatistic().load(null);
+        try {
+            AdventureEventData first = event(EventFormat.Sealed);
+            first.eventStatus = EventStatus.Awarded;
+            player.addEvent(first);
+            var controller = forge.adventure.util.AdventureEventController.instance();
+            controller.finalizeEvent(first);
+            controller.finalizeEvent(first);
+            controller.finalizeEvent(first);
+            assertTrue(player.getEvents().isEmpty());
+            assertEquals(player.getStatistic().eventMatchLosses(), 1,
+                    "Refresh and Back callbacks must not count the same event again");
+            AdventureEventData second = event(EventFormat.Sealed);
+            second.eventStatus = EventStatus.Awarded;
+            player.addEvent(second);
+            controller.finalizeEvent(second);
+            assertEquals(player.getStatistic().eventMatchLosses(), 2,
+                    "Distinct registered events count even if their seeds match");
+        } finally {
+            player.getEvents().clear();
+            player.getEvents().addAll(oldEvents);
+            player.getStatistic().load(oldStatistics);
+        }
+    }
     @Test public void losingParticipantsKeepTheActualPoolAsPhysicalCards() {
         AdventurePlayer player = player(); AdventureEventData event = event(EventFormat.Sealed);
         assertEquals(CampaignLimited.claimPool(event, player), 6);

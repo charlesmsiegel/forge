@@ -21,8 +21,11 @@ import java.util.*;
 
 public class AdventureEventController implements Serializable {
     public void finalizeEvent(AdventureEventData completedEvent) {
-        Current.player().getStatistic().setResult(completedEvent);
-        Current.player().removeEvent(completedEvent);
+        AdventurePlayer player = Current.player();
+        // Refresh and Back can both finalize: consume registration before notifying quests.
+        if (player.getEvents().remove(completedEvent)) {
+            player.getStatistic().setResult(completedEvent);
+        }
     }
 
     public enum EventFormat {
