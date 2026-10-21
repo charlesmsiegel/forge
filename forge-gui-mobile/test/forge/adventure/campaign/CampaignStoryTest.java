@@ -3,6 +3,8 @@ package forge.adventure.campaign;
 import forge.adventure.data.ConfigData;
 import forge.deck.Deck;
 import org.testng.annotations.Test;
+import org.testng.annotations.DataProvider;
+import java.util.Arrays;
 import java.util.List;
 import static org.testng.Assert.*;
 
@@ -95,15 +97,65 @@ public class CampaignStoryTest extends AdventureTestBase {
         }
     }
 
-    @Test public void narrowUniverseUsesLegalBasicsAndFallbacks() {
-        CampaignConfig config = config(); config.universe.allowedEditions = new String[]{"STH"};
+    @DataProvider(name = "storyUniverses")
+    public Object[][] storyUniverses() {
+        return new Object[][] {{"ARN", false}, {"STH", false}, {"M10", false}, {"M10", true}};
+    }
+
+    @Test(dataProvider = "storyUniverses")
+    public void narrowUniverseUsesPlayableLegalDecksEvenWithoutAuthoredFallbacks(String edition, boolean banFallbacks) {
+        CampaignConfig config = config(); config.universe.allowedEditions = new String[]{edition};
+        if (banFallbacks) config.cards.bannedCards = Arrays.stream(config.story.encounters)
+                .flatMap(encounter -> Arrays.stream(encounter.fallbackSpells)).distinct().toArray(String[]::new);
         CardUniverse small = universe(config);
         for (var encounter : config.story.encounters) {
             var deck = CampaignStory.deck(config, encounter.id, small);
-            assertEquals(deck.getMain().countAll(), 60);
-            assertTrue(deck.getMain().toFlatList().stream().anyMatch(card -> card.getRules().getType().isCreature()), "Narrow-universe opponent needs a threat");
-            for (var printing : deck.getMain()) assertTrue(small.allowsBespokePrinting(printing.getKey())
-                    || (printing.getKey().getRules().getType().isBasicLand() && small.allowsPrinting(printing.getKey())));
+            String context = encounter.id + " in " + edition + " (fallbacks banned=" + banFallbacks + ")";
+            assertEquals(deck.getMain().countAll(), 60, context);
+            assertTrue(deck.getMain().toFlatList().stream().filter(card -> !card.getRules().getType().isLand()).count() >= 24,
+                    context + " must not replace missing spells with excess lands");
+            assertTrue(deck.getMain().toFlatList().stream().anyMatch(card -> card.getRules().getType().isCreature()
+                    && card.getRules().getIntPower() > 0 && !card.getRules().hasKeyword("Defender")), context + " needs an attacking threat");
+            int manaColors = 0;
+            String[] basics = {"Plains", "Island", "Swamp", "Mountain", "Forest"};
+            for (int i = 0; i < basics.length; i++) if (deck.getMain().countByName(basics[i]) > 0) manaColors |= 1 << i;
+            for (var printing : deck.getMain()) {
+                var card = printing.getKey();
+                assertTrue(small.allowsPrinting(card), context + ": " + card);
+                assertFalse(card.getRules().isUnsupported(), context + ": " + card);
+                if (!card.getRules().getType().isLand())
+                    assertEquals(card.getRules().getManaCost().getColorProfile() & ~manaColors, 0, context + " cannot cast " + card);
+                if (!card.getRules().getType().isBasicLand())
+                    assertTrue(deck.getMain().countByName(card.getName()) <= (small.isRestricted(card.getName()) ? 1 : 4), context + " copy limit: " + card);
+            }
+            assertEquals(CampaignStory.deck(config, encounter.id, small).getMain(), deck.getMain(), "Deterministic encounter generation");
+        }
+    }
+
+    @Test public void aUniverseWithoutSpellsRejectsTheEncounterInsteadOfCreatingAnAllLandBoss() {
+        CampaignConfig config = config(); config.universe.allowedEditions = new String[]{"M10"};
+        CardUniverse available = universe(config);
+        config.cards.bannedCards = available.legalNames().stream()
+                .filter(name -> !card(name).getRules().getType().isBasicLand()).toArray(String[]::new);
+        CardUniverse impossible = universe(config);
+        assertThrows(IllegalArgumentException.class, () -> CampaignStory.deck(config, "guardian-blue", impossible));
+    }
+
+    @Test public void aWhiteGuardianCanUseWhiteGreenHybridSpellsWithPlains() {
+        CampaignConfig config = config(); config.universe.allowedEditions = new String[]{"SHM"};
+        List<String> spells = List.of("Safehold Elite", "Kitchen Finks", "Wilt-Leaf Cavaliers", "Wilt-Leaf Liege",
+                "Medicine Runner", "Heartmender", "Rhys the Redeemed", "Seedcradle Witch", "Oracle of Nectars", "Shield of the Oversoul");
+        CardUniverse available = universe(config);
+        config.cards.bannedCards = available.legalNames().stream()
+                .filter(name -> !card(name).getRules().getType().isBasicLand() && !spells.contains(name)).toArray(String[]::new);
+        CardUniverse hybrid = universe(config);
+        Deck deck = CampaignStory.deck(config, "guardian-white", hybrid);
+        assertEquals(deck.getMain().countAll(), 60);
+        assertEquals(deck.getMain().countByName("Plains"), 24);
+        for (var printing : deck.getMain()) {
+            assertTrue(hybrid.allowsPrinting(printing.getKey()));
+            if (!printing.getKey().getRules().getType().isLand())
+                assertTrue(spells.contains(printing.getKey().getName()), "Only the explicitly retained hybrid spells are available");
         }
     }
 

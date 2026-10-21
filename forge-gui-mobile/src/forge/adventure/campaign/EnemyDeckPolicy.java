@@ -64,7 +64,7 @@ public final class EnemyDeckPolicy {
         return result;
     }
 
-    private static boolean room(Deck deck, PaperCard card, CardUniverse universe) {
+    static boolean room(Deck deck, PaperCard card, CardUniverse universe) {
         return card.getRules().getType().isBasicLand()
                 || deck.getMain().countByName(card.getName()) < (universe.isRestricted(card.getName()) ? 1 : 4);
     }
@@ -83,7 +83,7 @@ public final class EnemyDeckPolicy {
                 && (to.getManaCost().getColorProfile() & ~from.getManaCost().getColorProfile()) == 0
                 && role(source).equals(role(candidate)) && Math.abs(cmc(source) - cmc(candidate)) <= 2;
     }
-    private static String role(PaperCard card) {
+    static String role(PaperCard card) {
         if (card.getRules().getType().isCreature()) return "creature";
         String text = card.getRules().getOracleText().toLowerCase(Locale.ROOT);
         if (text.contains("damage") || text.contains("destroy target") || text.contains("exile target") || text.contains("counter target")) return "interaction";

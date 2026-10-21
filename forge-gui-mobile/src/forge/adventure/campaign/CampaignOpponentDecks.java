@@ -45,7 +45,7 @@ public final class CampaignOpponentDecks {
         if (enemy.campaignStoryEncounter != null && CampaignStory.encounter(config, enemy.campaignStoryEncounter).cards.length > 0)
             return CampaignStory.deck(config, enemy.campaignStoryEncounter, universe);
         if (enemy.campaignLandmarkSlot != null)
-            return CampaignLandmarks.encounterDeck(template, CampaignState.instance().seededLegends().entry(enemy.campaignLandmarkSlot));
+            return CampaignLandmarks.encounterDeck(template, CampaignState.instance().seededLegends().entry(enemy.campaignLandmarkSlot), universe);
         if (enemy.getData().copyPlayerDeck || enemy.campaignStoryEncounter != null
                 || Arrays.asList(enemy.getData().questTags).contains("Historical")) return template;
         Rival rival = CampaignState.instance().rivals().byId(enemy.campaignRivalId);
@@ -60,7 +60,7 @@ public final class CampaignOpponentDecks {
                 : rival.opponentDeck(template, universe, pool);
     }
 
-    private static synchronized List<PaperCard> pool(CardUniverse universe) {
+    static synchronized List<PaperCard> pool(CardUniverse universe) {
         return pools.computeIfAbsent(universe, key -> {
             List<PaperCard> cards = new ArrayList<>();
             for (String name : key.legalNames())

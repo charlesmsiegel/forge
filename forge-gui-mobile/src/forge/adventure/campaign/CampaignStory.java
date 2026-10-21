@@ -66,30 +66,66 @@ public final class CampaignStory {
     public static Deck deck(CampaignConfig config, String id, CardUniverse universe) {
         var entry = encounter(config, id);
         Deck deck = new Deck(entry.name);
-        int missingSpells = 0;
+        List<PaperCard> missing = new ArrayList<>();
+        List<PaperCard> basics = new ArrayList<>();
+        int manaColors = 0;
+        for (String name : entry.basicLands) {
+            PaperCard basic = printing(name, universe);
+            if (basic == null || !basic.getRules().getType().isBasicLand())
+                throw new IllegalArgumentException("No legal basic land " + name + " for " + id);
+            basics.add(basic);
+            manaColors |= basic.getRules().getColorIdentity().getColor();
+        }
+        if (basics.isEmpty()) throw new IllegalArgumentException("No legal basic lands for " + id);
         for (var recipe : entry.cards) {
             if (recipe.count <= 0 || recipe.count > 60) throw new IllegalArgumentException("Invalid authored deck count");
+            PaperCard original = StaticData.instance().getCommonCards().getCard(recipe.name);
+            if (original == null) throw new IllegalArgumentException("Unknown authored card " + recipe.name);
             PaperCard card = printing(recipe.name, universe);
-            if (card == null) { missingSpells += recipe.count; continue; }
-            if (recipe.count > 4 && !card.getRules().getType().isBasicLand()
-                    && !(entry.bolasDuplicates && recipe.name.contains("Nicol Bolas")))
+            boolean bolasPrivilege = entry.bolasDuplicates && recipe.name.contains("Nicol Bolas");
+            if (recipe.count > 4 && !original.getRules().getType().isBasicLand() && !bolasPrivilege)
                 throw new IllegalArgumentException("Only Bolas receives an explicit authored duplication privilege");
-            deck.getMain().add(card, recipe.count);
+            for (int i = 0; i < recipe.count; i++) {
+                if (card != null && (bolasPrivilege || EnemyDeckPolicy.room(deck, card, universe))) deck.getMain().add(card);
+                else missing.add(original);
+            }
         }
-        List<PaperCard> spells = new ArrayList<>();
+        if (deck.getMain().countAll() + missing.size() != 60)
+            throw new IllegalArgumentException("Authored encounter must specify 60 cards: " + id);
+        List<PaperCard> candidates = new ArrayList<>();
         for (String name : entry.fallbackSpells) {
             PaperCard card = printing(name, universe);
-            if (card != null && !card.getRules().getType().isLand()) spells.add(card);
+            if (card != null && !card.getRules().getType().isLand()) candidates.add(card);
         }
-        for (PaperCard card : spells) {
-            int count = Math.min(missingSpells, Math.max(0, 4 - deck.getMain().countByName(card.getName())));
-            deck.getMain().add(card, count); missingSpells -= count;
+        if (!missing.isEmpty()) candidates.addAll(CampaignOpponentDecks.pool(universe));
+        final int availableMana = manaColors;
+        // Missing lands remain mana slots. Missing spells remain castable spells, preferring
+        // their authored role; a tiny universe may change the archetype, never its legality.
+        for (PaperCard source : missing) {
+            if (source.getRules().getType().isLand()) {
+                deck.getMain().add(basics.get(deck.getMain().countAll() % basics.size()));
+                continue;
+            }
+            PaperCard substitute = candidates.stream()
+                    .filter(card -> !card.getRules().isUnsupported() && !card.getRules().getType().isLand())
+                    .filter(card -> card.getRules().canCastWithAvailable((byte) availableMana))
+                    .filter(card -> EnemyDeckPolicy.room(deck, card, universe))
+                    .filter(card -> !attackingThreat(source) || attackingThreat(card))
+                    .min(Comparator.comparingInt((PaperCard card) -> EnemyDeckPolicy.role(source).equals(EnemyDeckPolicy.role(card)) ? 0 : 1)
+                            .thenComparingInt(card -> card.getRules().getColor().equals(source.getRules().getColor()) ? 0 : 1)
+                            .thenComparingInt(card -> Arrays.asList(entry.fallbackSpells).contains(card.getName()) ? 0 : 1)
+                            .thenComparingInt(card -> Math.abs(card.getRules().getManaCost().getCMC() - source.getRules().getManaCost().getCMC()))
+                            .thenComparing(PaperCard::toString)).orElseThrow(() -> new IllegalArgumentException(
+                                    "No playable legal substitute for " + source.getName() + " in " + id + "; expand this campaign's card universe."));
+            deck.getMain().add(substitute);
         }
-        List<PaperCard> basics = new ArrayList<>();
-        for (String name : entry.basicLands) { PaperCard card = printing(name, universe); if (card != null) basics.add(card); }
-        if (basics.isEmpty()) throw new IllegalStateException("No legal basic lands for " + id);
-        int fill = Math.max(0, 60 - deck.getMain().countAll());
-        for (int i = 0; i < fill; i++) deck.getMain().add(basics.get(i % basics.size()));
+        if (deck.getMain().toFlatList().stream().noneMatch(CampaignStory::attackingThreat))
+            throw new IllegalArgumentException("No playable threat for " + id + " in this campaign's card universe");
         return deck;
+    }
+
+    private static boolean attackingThreat(PaperCard card) {
+        return card.getRules().getType().isCreature() && card.getRules().getIntPower() > 0
+                && !card.getRules().hasKeyword("Defender");
     }
 }

@@ -96,14 +96,31 @@ public class SeededLegendsTest extends AdventureTestBase {
         CampaignConfig config = config(); SeededLegends manifest = SeededLegends.capture(7, config.seeds, universe(config));
         var entry = manifest.entry("creature");
         forge.deck.Deck source = deckOf(card("Swamp", "TMP"), 18, card("Dauthi Slayer", "TMP"), 22);
-        forge.deck.Deck prepared = CampaignLandmarks.encounterDeck(source, entry);
+        forge.deck.Deck prepared = CampaignLandmarks.encounterDeck(source, entry, universe(config));
         assertEquals(prepared.getMain().countAll(), 40);
         assertTrue(prepared.getMain().count(entry.card()) > 0);
         assertEquals(source.getMain().count(entry.card()), 0);
         assertEquals(source.getMain().countAll(), 40);
-        forge.deck.Deck land = CampaignLandmarks.encounterDeck(source, manifest.entry("location"));
+        forge.deck.Deck land = CampaignLandmarks.encounterDeck(source, manifest.entry("location"), universe(config));
         assertEquals(land.getMain().countAll(), 40);
         assertTrue(land.getMain().count(manifest.entry("location").card()) > 0);
+    }
+
+    @Test public void landmarkTemplateCannotLeakPrintingsOutsideTheSavedUniverse() {
+        CampaignConfig config = config(); config.universe.allowedEditions = new String[]{"EXO"};
+        CardUniverse snapshot = universe(config);
+        var selected = new SeededLegends.Entry("creature", "mirri", "Bandit", card("Mirri, Cat Warrior", "EXO"));
+        forge.deck.Deck source = deckOf(card("Forest", "M10"), 24, card("Runeclaw Bear", "M10"), 4,
+                card("Giant Spider", "M10"), 4, card("Cudgel Troll", "M10"), 4, card("Llanowar Elves", "M10"), 4);
+        forge.deck.Deck prepared = CampaignLandmarks.encounterDeck(source, selected, snapshot);
+        assertEquals(prepared.getMain().countAll(), 40);
+        assertEquals(prepared.getMain().count(selected.card()), 1);
+        assertEquals(source.getMain().count(selected.card()), 0);
+        assertEquals(source.getMain().count(card("Runeclaw Bear", "M10")), 4);
+        for (var printing : prepared.getMain()) {
+            assertTrue(snapshot.allowsPrinting(printing.getKey()), "Excluded landmark printing: " + printing.getKey());
+            assertFalse(printing.getKey().getRules().isUnsupported());
+        }
     }
 
     @Test public void curatedLandmarkMayIntroduceGenerationExcludedCardsButNotExplicitBans() {
@@ -117,6 +134,19 @@ public class SeededLegendsTest extends AdventureTestBase {
         assertNotNull(SeededLegends.capture(1, config.seeds, universe).entry("location"));
         config.cards.bannedCards = new String[]{"Gaea's Cradle"};
         assertNull(SeededLegends.capture(1, config.seeds, CardUniverse.capture(config, plane)).entry("location"));
+    }
+
+    @Test public void landmarkCreatureHasManaEvenWhenTheTemplateUsesAnotherColor() {
+        CampaignConfig config = config(); config.universe.allowedEditions = new String[]{"EXO"};
+        var selected = new SeededLegends.Entry("creature", "mirri", "Bandit", card("Mirri, Cat Warrior", "EXO"));
+        forge.deck.Deck source = deckOf(card("Swamp", "EXO"), 24, card("Carnophage", "EXO"), 4,
+                card("Dauthi Jackal", "EXO"), 4, card("Dauthi Cutthroat", "EXO"), 4, card("Vampire Hounds", "EXO"), 4);
+        var prepared = CampaignLandmarks.encounterDeck(source, selected, universe(config));
+        assertEquals(prepared.getMain().countAll(), 40);
+        assertEquals(prepared.getMain().count(selected.card()), 1);
+        assertTrue(prepared.getMain().countByName("Forest") >= 6, "The selected green legend needs actual green mana sources");
+        assertTrue(prepared.getMain().countByName("Swamp") >= 6, "The original black spells must remain castable");
+        assertEquals(source.getMain().countByName("Forest"), 0, "Shared template remains unchanged");
     }
 
 }
