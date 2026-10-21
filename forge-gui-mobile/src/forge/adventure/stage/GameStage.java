@@ -444,8 +444,12 @@ public abstract class GameStage extends Stage {
         }
 
         if (onEndAction != null) {
-            onEndAction.run();
+            Runnable action = onEndAction;
             onEndAction = null;
+            action.run();
+            // The action may switch scenes or schedule another pause. End this
+            // stage's frame so held input cannot enqueue a second map entry.
+            return;
         }
 
         if (isPaused() || isDialogOnlyInput() || Forge.advFreezePlayerControls) {
