@@ -25,6 +25,26 @@ public class CampaignLimitedTest extends AdventureTestBase {
         return event;
     }
     private AdventurePlayer player() { return newPlayer(deckOf(card("Island", "TMP"), 40)); }
+    @Test public void draftPreviewAssignsEachPrizePackToItsActualWinTier() throws Exception {
+        AdventureEventData event = event(EventFormat.Draft);
+        event.cardBlock = forge.model.FModel.getBlocks().get("Tempest");
+        event.participants = new AdventureEventData.AdventureEventParticipant[8];
+        event.eventRules = new AdventureEventData.AdventureEventRules(EventFormat.Draft,
+                AdventureEventData.PairingStyle.SingleElimination, 1f);
+        forge.deck.Deck[] packs = new forge.deck.Deck[3];
+        String[] editions = {"TMP", "STH", "EXO"};
+        for (int i = 0; i < packs.length; i++) {
+            packs[i] = new forge.deck.Deck();
+            packs[i].setComment(editions[i]);
+        }
+        var rewardPacks = AdventureEventData.class.getDeclaredField("rewardPacks");
+        rewardPacks.setAccessible(true);
+        rewardPacks.set(event, packs);
+
+        String preview = event.getDescription(null);
+        assertTrue(preview.contains("1+ round wins: STH Booster, EXO Booster"), preview);
+        assertTrue(preview.contains("0 round wins: TMP Booster"), preview);
+    }
     @Test public void repeatedFinalizationRecordsEachRegisteredEventOnlyOnce() {
         AdventurePlayer player = forge.adventure.util.Current.player();
         var oldEvents = new java.util.ArrayList<>(player.getEvents());
