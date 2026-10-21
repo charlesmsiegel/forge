@@ -5,6 +5,9 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
+import com.badlogic.gdx.scenes.scene2d.ui.TextArea;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
@@ -12,6 +15,9 @@ import com.badlogic.gdx.utils.Array;
 
 import com.github.tommyettinger.textra.TextraLabel;
 import forge.Forge;
+import forge.adventure.campaign.CampaignConfig;
+import forge.adventure.campaign.CampaignSetup;
+import forge.adventure.campaign.CardUniverse;
 import forge.adventure.data.DialogData;
 import forge.adventure.data.DifficultyData;
 import forge.adventure.data.HeroListData;
@@ -31,6 +37,8 @@ import forge.util.Localizer;
 import forge.util.NameGenerator;
 
 import java.util.Random;
+import java.util.Arrays;
+import java.util.Locale;
 
 /**
  * NewGame scene that contains the character creation
@@ -56,7 +64,7 @@ public class NewGameScene extends MenuScene {
     private final ImageButton modeHelp;
     private DialogData modeSummary;
     private final Random rand = new Random();
-    private String campaignPreset;
+    private CampaignSetup.Selection campaignSelection;
     private String originalEditionLabelText;
     private Array<String> originalEditionNames;
 
@@ -329,20 +337,107 @@ public class NewGameScene extends MenuScene {
         var explanation = Controls.newTypingLabel("Choose the format captured at campaign creation. Its legal sets, bans and restrictions are frozen for this save. Your starter is adjusted to be legal. Plane default preserves configured set overrides.");
         explanation.skipToTheEnd(); explanation.setWrap(true);
         dialog.getContentTable().add(explanation).width(Forge.isLandscapeMode() ? 310 : 220).colspan(2).pad(8);
-        String[] choices = {"Plane default", "All Magic", "Modern", "Pioneer", "Legacy", "Vintage", "Standard"};
+        String[] choices = {"Plane default", "All Magic", "Modern", "Pioneer", "Legacy", "Vintage", "Standard", "Custom..."};
         for (int i = 0; i < choices.length; i++) {
             if (i % 2 == 0) dialog.getContentTable().row();
             String choice = choices[i];
             dialog.getContentTable().add(Controls.newTextButton(choice, () -> {
-                campaignPreset = choice.equals("Plane default") ? null : choice;
-                com.github.tommyettinger.textra.TextraButton button = ui.findActor("campaignFormat");
-                button.setText(campaignPreset == null ? "Universe: Default" : "Universe: " + campaignPreset);
+                if (choice.equals("Custom...")) { customizeCampaignUniverse(); return; }
+                CampaignConfig source = CampaignConfig.instance();
+                campaignSelection = choice.equals("Plane default") ? null : new CampaignSetup.Selection(choice,
+                        java.util.List.of(), Arrays.asList(source.cards.bannedCards), Arrays.asList(source.cards.restrictedCards));
+                updateUniverseLabel();
                 removeDialog();
             })).width(Forge.isLandscapeMode() ? 150 : 108).height(22).pad(2);
         }
         dialog.getButtonTable().defaults().height(22);
         dialog.button(Controls.newTextButton("Back", this::removeDialog));
         showDialog(dialog);
+    }
+
+    private void updateUniverseLabel() {
+        com.github.tommyettinger.textra.TextraButton button = ui.findActor("campaignFormat");
+        button.setText(campaignSelection == null ? "Universe: Default" : "Universe: " + campaignSelection.preset());
+    }
+
+    /** Edit a temporary snapshot; only Apply replaces the new-game choice, never a live save. */
+    private void customizeCampaignUniverse() {
+        CardUniverse initial;
+        try {
+            initial = CardUniverse.capture(CampaignSetup.withSelection(CampaignConfig.instance(), campaignSelection),
+                    Config.instance().getPlaneConfigData());
+        } catch (IllegalArgumentException failure) {
+            showDialog(createGenericDialog("Invalid universe", failure.getMessage(), "Back", null, this::removeDialog, null));
+            return;
+        }
+        float width = Forge.isLandscapeMode() ? 310 : 220;
+        var dialog = new com.badlogic.gdx.scenes.scene2d.ui.Dialog("Customize card universe", Controls.getSkin());
+        Table form = new Table(); form.defaults().width(width).pad(3);
+        TextArea editions = new TextArea(String.join(", ", initial.editionCodes()), Controls.getSkin());
+        TextArea banned = new TextArea(String.join("\n", initial.bannedNames()), Controls.getSkin());
+        TextArea restricted = new TextArea(String.join("\n", initial.restrictedNames()), Controls.getSkin());
+        var editionNames = Controls.newTextraLabel(""); editionNames.setWrap(true);
+        Runnable describeEditions = () -> {
+            StringBuilder names = new StringBuilder();
+            for (String value : editions.getText().split("[,\\s]+")) {
+                String code = value.trim().toUpperCase(Locale.ROOT);
+                if (code.isEmpty()) continue;
+                CardEdition edition = forge.StaticData.instance().getCardEdition(code);
+                if (names.length() > 0) names.append('\n');
+                names.append(code).append(" — ").append(edition == null ? "Unknown edition" : edition.getName());
+            }
+            editionNames.setText(names.toString());
+        };
+        editions.addListener(new ChangeListener() {
+            @Override public void changed(ChangeEvent event, Actor actor) { describeEditions.run(); }
+        });
+        describeEditions.run();
+        var error = Controls.newTextraLabel(""); error.setWrap(true);
+        form.add(Controls.newTextraLabel("Editions (codes separated by commas/spaces)")); form.row();
+        form.add(editions).height(65); form.row();
+        Table namesTable = new Table(); namesTable.add(editionNames).width(width - 12).growX();
+        ScrollPane namesScroll = new ScrollPane(namesTable, Controls.getSkin()); namesScroll.setScrollingDisabled(true, false);
+        form.add(namesScroll).height(60); form.row();
+        form.add(Controls.newTextraLabel("Banned cards (one full name per line)")); form.row();
+        form.add(banned).height(70); form.row();
+        form.add(Controls.newTextraLabel("Restricted cards (one full name per line)")); form.row();
+        form.add(restricted).height(70); form.row();
+        form.add(error).growX();
+        ScrollPane scroll = new ScrollPane(form, Controls.getSkin());
+        scroll.setScrollingDisabled(true, false); scroll.setFadeScrollBars(false);
+        dialog.getContentTable().add(scroll).width(width + 12).height(Forge.isLandscapeMode() ? 175 : 265);
+        var apply = Controls.newTextButton("Apply", () -> {
+            try {
+                var selection = new CampaignSetup.Selection("Custom", Arrays.asList(editions.getText().split("[,\\s]+")),
+                        Arrays.asList(banned.getText().split("\\R")), Arrays.asList(restricted.getText().split("\\R")));
+                CampaignConfig validated = CampaignSetup.withSelection(CampaignConfig.instance(), selection);
+                CardUniverse.capture(validated, Config.instance().getPlaneConfigData());
+                campaignSelection = new CampaignSetup.Selection("Custom", Arrays.asList(validated.universe.allowedEditions),
+                        Arrays.asList(validated.cards.bannedCards), Arrays.asList(validated.cards.restrictedCards));
+                updateUniverseLabel();
+                removeDialog(); removeDialog();
+            } catch (IllegalArgumentException failure) {
+                error.setText("[RED]" + failure.getMessage());
+                form.invalidateHierarchy(); scroll.validate();
+                scroll.scrollTo(0, error.getY(), error.getWidth(), error.getHeight()); scroll.updateVisualScroll();
+            }
+        });
+        var cancel = Controls.newTextButton("Cancel", this::removeDialog);
+        // Plain button-table cells keep validation errors open; Dialog.button would auto-hide.
+        dialog.getButtonTable().add(apply).width(100).height(24).pad(3);
+        dialog.getButtonTable().add(cancel).width(100).height(24).pad(3);
+        showDialog(dialog);
+        clearSelectable();
+        for (TextArea field : new TextArea[]{editions, banned, restricted}) {
+            addToSelectable(new Selectable<TextArea>(field) {
+                @Override public void onSelect(UIScene scene) {
+                    scroll.scrollTo(0, field.getY(), field.getWidth(), field.getHeight());
+                    scroll.updateVisualScroll(); stage.setScrollFocus(scroll);
+                }
+            });
+        }
+        addToSelectable(apply); addToSelectable(cancel); selectActor(getPossibleSelection().first());
+        stage.setScrollFocus(scroll);
     }
 
     boolean started = false;
@@ -358,14 +453,14 @@ public class NewGameScene extends MenuScene {
             started = false;
             //FModel.getPreferences().setPref(ForgePreferences.FPref.UI_ENABLE_MUSIC, false);
             try {
-            WorldSave.generateNewWorld(selectedName.getText(),
+            WorldSave.generateNewWorldWithSelection(selectedName.getText(),
                     gender.getCurrentIndex() == 0,
                     race.getCurrentIndex(),
                     avatarIndex,
                     getStartingColor(),
                     Config.instance().getConfigData().difficulties[difficulty.getCurrentIndex()],
                     modes.get(mode.getCurrentIndex()), colorId.getCurrentIndex(),
-                    getStartingEdition(), 0, campaignPreset);
+                    getStartingEdition(), 0, campaignSelection);
             GamePlayerUtil.getGuiPlayer().setName(selectedName.getText());
             SoundSystem.instance.changeBackgroundTrack();
             WorldStage.getInstance().enterSpawnPOI();
@@ -410,14 +505,14 @@ public class NewGameScene extends MenuScene {
         updateAvatar();
         if (Forge.createNewAdventureMap) {
             FModel.getPreferences().setPref(ForgePreferences.FPref.UI_ENABLE_MUSIC, false);
-            WorldSave.generateNewWorld(selectedName.getText(),
+            WorldSave.generateNewWorldWithSelection(selectedName.getText(),
                     gender.getCurrentIndex() == 0,
                     race.getCurrentIndex(),
                     avatarIndex,
                     getStartingColor(),
                     Config.instance().getConfigData().difficulties[difficulty.getCurrentIndex()],
                     modes.get(mode.getCurrentIndex()), colorId.getCurrentIndex(),
-                    getStartingEdition(), 0, campaignPreset);
+                    getStartingEdition(), 0, campaignSelection);
             GamePlayerUtil.getGuiPlayer().setName(selectedName.getText());
             Forge.switchScene(GameScene.instance());
         }
