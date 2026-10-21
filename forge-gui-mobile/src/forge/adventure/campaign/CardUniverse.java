@@ -78,6 +78,8 @@ public final class CardUniverse implements SaveFileContent {
 
     private static void add(Set<String> set, String[] values) { if (values != null) Collections.addAll(set, values); }
     public Set<String> legalNames() { return Collections.unmodifiableSet(names); }
+    public Set<String> editionCodes() { return Collections.unmodifiableSet(editions); }
+    public Set<String> bannedNames() { return Collections.unmodifiableSet(banned); }
     public String summary() { return preset + "\nCaptured: " + capturedOn + "\nEditions: " + editions.size() + "\nLegal card names: " + names.stream().filter(name -> !banned.contains(name)).count() + "\nBanned names: " + banned.size() + "\nRestricted names: " + restricted.size(); }
     public boolean belongsTo(CampaignConfig config) { return config.isActive() && campaignId.equals(config.campaignId); }
     public boolean allowsEdition(String code) { return editions.contains(code) && !generationExcludedEditions.contains(code); }

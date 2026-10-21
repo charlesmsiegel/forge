@@ -9,6 +9,47 @@ import java.util.*;
 /** New-game choices never mutate the plane configuration or an existing save. */
 public final class CampaignSetup {
     private CampaignSetup() { }
+    public record Selection(String preset, List<String> editions, List<String> banned, List<String> restricted) {
+        public Selection {
+            editions = List.copyOf(editions); banned = List.copyOf(banned); restricted = List.copyOf(restricted);
+        }
+    }
+    public static CampaignConfig withSelection(CampaignConfig source, Selection selection) {
+        if (selection == null) return source.copy();
+        CampaignConfig copy = withPreset(source, selection.preset());
+        Set<String> editions = new TreeSet<>();
+        for (String value : selection.editions()) {
+            String code = value.trim().toUpperCase(Locale.ROOT);
+            if (code.isEmpty()) continue;
+            if (StaticData.instance().getCardEdition(code) == null)
+                throw new IllegalArgumentException("Unknown campaign edition " + code);
+            editions.add(code);
+        }
+        if ("Custom".equals(selection.preset()) && editions.isEmpty())
+            throw new IllegalArgumentException("Select at least one edition for a custom universe.");
+        if (!editions.isEmpty()) {
+            copy.universe.preset = "Custom";
+            copy.universe.allowedEditions = editions.toArray(new String[0]);
+        }
+        copy.cards.bannedCards = cardNames(selection.banned());
+        copy.cards.restrictedCards = cardNames(selection.restricted());
+        // Validate before callers install any new campaign state. The actual snapshot still
+        // captures the plane's generation exclusions at new-game creation.
+        CardUniverse.capture(copy, new forge.adventure.data.ConfigData());
+        return copy;
+    }
+
+    private static String[] cardNames(List<String> values) {
+        Set<String> names = new TreeSet<>();
+        for (String value : values) {
+            String name = value.trim();
+            if (name.isEmpty()) continue;
+            PaperCard card = StaticData.instance().getCommonCards().getCard(name);
+            if (card == null) throw new IllegalArgumentException("Unknown card name: " + name);
+            names.add(card.getName());
+        }
+        return names.toArray(new String[0]);
+    }
     public static CampaignConfig withPreset(CampaignConfig source, String preset) {
         CampaignConfig copy = source.copy();
         if (preset != null && !preset.isBlank()) { copy.universe.preset = preset; copy.universe.allowedEditions = new String[0]; }
