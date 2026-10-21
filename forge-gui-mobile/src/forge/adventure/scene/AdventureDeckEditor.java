@@ -866,8 +866,11 @@ public class AdventureDeckEditor extends FDeckEditor {
     protected void addChosenBasicLands(CardPool landsToAdd) {
         if (CampaignState.instance().expedition().isActive() && !isLimitedEditor())
             return;
-        if (isLimitedEditor())
+        if (isLimitedEditor()) {
             super.addChosenBasicLands(landsToAdd);
+            // Event basics are virtual: never acquire or move campaign-owned copies.
+            return;
+        }
 
         //Take the basic lands from the player's collection if they have them. If they need more, create unsellable copies.
         CatalogPage catalog = getCatalogPage();
