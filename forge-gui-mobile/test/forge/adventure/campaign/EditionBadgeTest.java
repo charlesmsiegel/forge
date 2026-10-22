@@ -65,6 +65,7 @@ public class EditionBadgeTest {
                     });
             var text = style("TMPTempest (1997)");
             var symbols = style(hasGlyph ? "\ue61f" : "");
+            symbols.font.getData().missingGlyph = new BitmapFont.Glyph();
             var badge = new EditionBadge(new EditionPresentation.Display("TMP", "\ue61f", "Tempest (1997)"), symbols, text);
             assertEquals(badge.getText().toString(), hasGlyph ? "\ue61f" : "TMP");
             assertSame(badge.getStyle().font, hasGlyph ? symbols.font : text.font);

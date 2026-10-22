@@ -20,7 +20,8 @@ public final class EditionBadge extends Label {
 
     private static boolean supported(EditionPresentation.Display display, LabelStyle style) {
         return style != null && style.font != null && display.symbol().length() == 1
-                && style.font.getData().hasGlyph(display.symbol().charAt(0));
+                // hasGlyph also accepts missingGlyph, which would display a placeholder instead of a set.
+                && style.font.getData().getGlyph(display.symbol().charAt(0)) != null;
     }
 
     public static EditionBadge create(String code) {
