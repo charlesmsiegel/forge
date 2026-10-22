@@ -118,7 +118,7 @@ public class GameHUD extends Stage {
         ui = new UIActor(Config.instance().getFile(GuiBase.isAndroid()
                 ? Forge.isLandscapeMode() ? "ui/hud_landscape.json" : "ui/hud_portrait.json"
                 : Forge.isLandscapeMode() ? "ui/hud.json" : "ui/hud_portrait.json"));
-
+        bindCampaignPortraitKeys(ui, forge.adventure.campaign.CampaignConfig.instance().isActive(), Forge.isLandscapeMode());
 
         blank = ui.findActor("blank");
         miniMap = ui.findActor("map");
@@ -264,6 +264,17 @@ public class GameHUD extends Stage {
         avatarGroup.addActor(avatar);
         avatarGroup.addActor(avatarborder);
         ui.addActor(avatarGroup);
+    }
+
+    static void bindCampaignPortraitKeys(UIActor ui, boolean campaign, boolean landscape) {
+        if (!campaign || landscape) return;
+        ui.bindIfAbsent(KeyBinding.Menu, "menu");
+        ui.bindIfAbsent(KeyBinding.Deck, "deck");
+        ui.bindIfAbsent(KeyBinding.Inventory, "inventory");
+        ui.bindIfAbsent(KeyBinding.Status, "logbook");
+        ui.bindIfAbsent(KeyBinding.Map, "openmap");
+        ui.bindIfAbsent(KeyBinding.ExitToWorldMap, "exittoworldmap");
+        ui.bindIfAbsent(KeyBinding.Bookmark, "bookmark");
     }
 
     private void openMap() {

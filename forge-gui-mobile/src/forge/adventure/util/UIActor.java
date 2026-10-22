@@ -149,6 +149,12 @@ public class UIActor extends Group {
 
     }
 
+    /** Register an icon-only shortcut without replacing an explicit layout binding or adding a key hint. */
+    public void bindIfAbsent(KeyBinding binding, String actorName) {
+        Button button = findActor(actorName);
+        if (button != null) keyMap.putIfAbsent(binding, button);
+    }
+
     public Button buttonPressed(int key) {
         for (Map.Entry<KeyBinding, Button> entry : keyMap.entrySet()) {
             if (entry.getKey().isPressed(key)) {
