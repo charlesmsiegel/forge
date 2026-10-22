@@ -176,13 +176,33 @@ public abstract class GameStage extends Stage {
      * the matching action runs after the dialog is hidden.
      */
     public void showOptionsDialog(String message, java.util.List<String> labels, java.util.List<Runnable> actions) {
-        dialog.getContentTable().clear();
-        dialog.getButtonTable().clear();
-        dialog.clearListeners();
         TypingLabel L = Controls.newTypingLabel(message);
         L.setWrap(true);
         L.skipToTheEnd();
-        dialog.getContentTable().add(L).width(260f);
+        showOptionsDialogActor(L, labels, actions);
+    }
+
+    public void showCardOptionsDialog(forge.adventure.util.CampaignCardDialog content,
+                                      java.util.List<String> labels, java.util.List<Runnable> actions) {
+        content.setWidth(260f);
+        content.validate();
+        var scroll = new com.badlogic.gdx.scenes.scene2d.ui.ScrollPane(content, Controls.getSkin());
+        scroll.setScrollingDisabled(true, false);
+        scroll.setFadeScrollBars(false);
+        // Fix the viewport before Dialog.show packs and centers the window.
+        var viewport = new com.badlogic.gdx.scenes.scene2d.ui.Table();
+        viewport.add(scroll).growX().height(Math.min(content.getPrefHeight(), getHeight() * 0.45f));
+        showOptionsDialogActor(viewport, labels, actions);
+        // Dialog.show takes scroll focus; return it to the content so wheel events
+        // scroll the stake instead of falling through to world-camera zoom.
+        dialogStage.setScrollFocus(scroll);
+    }
+
+    private void showOptionsDialogActor(Actor content, java.util.List<String> labels, java.util.List<Runnable> actions) {
+        dialog.getContentTable().clear();
+        dialog.getButtonTable().clear();
+        dialog.clearListeners();
+        dialog.getContentTable().add(content).width(260f);
         for (int i = 0; i < labels.size(); i++) {
             final Runnable action = i < actions.size() ? actions.get(i) : null;
             dialog.getButtonTable().add(Controls.newTextButton(labels.get(i), () -> {

@@ -5,6 +5,7 @@ import forge.adventure.scene.DuelScene;
 import forge.adventure.stage.MapStage;
 import forge.adventure.util.Current;
 import forge.adventure.util.Config;
+import forge.adventure.util.CampaignCardDialog;
 import forge.deck.Deck;
 import forge.adventure.data.EnemyData;
 import forge.adventure.data.WorldData;
@@ -36,8 +37,6 @@ public final class RivalEncounter {
         message.append("Experience: ").append(new String[]{"Established", "Seasoned", "Veteran"}[rival.upgradeTier()]).append('\n');
         if (taken.isEmpty())
             message.append("Holds none of your cards.");
-        else
-            message.append("Holds your: ").append(DuelScene.describeAll(taken));
 
         List<String> labels = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
@@ -63,7 +62,9 @@ public final class RivalEncounter {
         }
         labels.add("Walk away");
         actions.add(() -> walkAway(stage, mob));
-        stage.showOptionsDialog(message.toString(), labels, actions);
+        var content = new CampaignCardDialog().text(message.toString());
+        if (!taken.isEmpty()) content.cards("Holds your cards:", taken);
+        stage.showCardOptionsDialog(content, labels, actions);
     }
 
     private static void chooseRival(MapStage stage, EnemySprite host, int page) {
@@ -132,9 +133,9 @@ public final class RivalEncounter {
         }
         labels.add("Back");
         actions.add(() -> start(stage, mob));
-        stage.showOptionsDialog("[GOLD]Known card: " + DuelScene.describeAll(List.of(target))
-                + "[WHITE]\n(" + (selected + 1) + " of " + targets.size() + ")\n"
-                + "Risk two random eligible cards against this exact printing from the opponent's active deck.", labels, actions);
+        stage.showCardOptionsDialog(new CampaignCardDialog().cards("[GOLD]Known card:", List.of(target))
+                .text("(" + (selected + 1) + " of " + targets.size() + ")\n"
+                        + "Risk two random eligible cards against this exact printing from the opponent's active deck."), labels, actions);
     }
 
     private static void confirmTarget(MapStage stage, EnemySprite mob, Rival rival, Deck deck, PaperCard target) {
@@ -148,8 +149,8 @@ public final class RivalEncounter {
         }
         CampaignLog.event("targeted_ante_offered").with("rivalId", rival.id)
                 .withCards("target", stake.opponentCards).withCards("risked", stake.playerCards).write();
-        stage.showOptionsDialog("[RED]Raise the ante.[WHITE]\nYou would risk: " + DuelScene.describeAll(stake.playerCards)
-                        + "\nagainst: " + DuelScene.describeAll(stake.opponentCards) + "\nFight?",
+        stage.showCardOptionsDialog(new CampaignCardDialog().text("[RED]Raise the ante.[WHITE]")
+                        .cards("You would risk:", stake.playerCards).cards("Against:", stake.opponentCards).text("Fight?"),
                 List.of("Fight", "Cancel"), List.of(() -> {
                     DuelScene.instance().setCampaignStake(stake, mob);
                     stage.beginDuel(mob);
@@ -167,9 +168,9 @@ public final class RivalEncounter {
         }
         index = Math.floorMod(index, taken.size());
         OwnedCard card = taken.get(index);
-        String message = "Reclaim [GOLD]" + DuelScene.describeAll(List.of(card.card)) + "[WHITE]?\n"
-                + "(" + (index + 1) + " of " + taken.size() + ")\nYou will risk "
-                + CampaignConfig.instance().ante.reclamationRiskCount + " random cards from your deck and sideboard.";
+        var message = new CampaignCardDialog().cards("Reclaim this card?", List.of(card.card)).text(
+                "(" + (index + 1) + " of " + taken.size() + ")\nYou will risk "
+                + CampaignConfig.instance().ante.reclamationRiskCount + " random cards from your deck and sideboard.");
         List<String> labels = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
         labels.add("Risk cards for it");
@@ -181,7 +182,7 @@ public final class RivalEncounter {
         }
         labels.add("Back");
         actions.add(() -> start(stage, mob));
-        stage.showOptionsDialog(message, labels, actions);
+        stage.showCardOptionsDialog(message, labels, actions);
     }
 
     private static void confirmStake(MapStage stage, EnemySprite mob, Rival rival, OwnedCard card) {
@@ -193,11 +194,11 @@ public final class RivalEncounter {
                     List.of("Back"), List.of(() -> start(stage, mob)));
             return;
         }
-        String message = "[RED]Reclamation ante.[WHITE]\nYou would risk: " + DuelScene.describeAll(stake.playerCards)
-                + "\nagainst: " + DuelScene.describeAll(stake.opponentCards) + "\nFight?";
+        var message = new CampaignCardDialog().text("[RED]Reclamation ante.[WHITE]")
+                .cards("You would risk:", stake.playerCards).cards("Against:", stake.opponentCards).text("Fight?");
         CampaignLog.event("reclamation_offered").with("rival", rival.name)
                 .withCards("target", stake.opponentCards).withCards("risked", stake.playerCards).write();
-        stage.showOptionsDialog(message, List.of("Fight", "Cancel"), List.of(
+        stage.showCardOptionsDialog(message, List.of("Fight", "Cancel"), List.of(
                 () -> {
                     DuelScene.instance().setCampaignStake(stake, mob);
                     stage.beginDuel(mob);
