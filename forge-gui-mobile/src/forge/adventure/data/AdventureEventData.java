@@ -868,12 +868,19 @@ public class AdventureEventData implements Serializable {
     }
 
     public String getDescription(PointOfInterestChanges changes) {
+        description = getDescription(changes, java.util.function.Function.identity());
+        return description;
+    }
+
+    /** Formats only explicit edition labels; UI markup never changes serialized event data. */
+    public String getDescription(PointOfInterestChanges changes, java.util.function.Function<String, String> editionLabel) {
+        String description = this.description;
         Localizer localizer = Forge.getLocalizer();
         float townPriceModifier = changes == null ? 1f : changes.getTownPriceModifier();
         if (format == AdventureEventController.EventFormat.Draft) {
             description = localizer.getMessage("advEventTypeBoosterDraft");
             description += "Block: " + getCardBlock() + "\n";
-            description += "Boosters: " + String.join(", ", packConfiguration) + "\n";
+            description += "Boosters: " + Arrays.stream(packConfiguration).map(editionLabel).collect(Collectors.joining(", ")) + "\n";
             description += "Competition Style: " + participants.length + " players, matches played as best of " + eventRules.gamesPerMatch + ", " + (eventRules.getPairingDescription()) + "\n\n";
 
             if (eventStatus == AdventureEventController.EventStatus.Available) {
@@ -888,7 +895,7 @@ public class AdventureEventData implements Serializable {
                     description += "\n";
                 }
             }
-            description += String.format("Prizes\nChampion: Keep drafted deck\n2+ round wins: Challenge Coin \n1+ round wins: %s Booster, %s Booster\n0 round wins: %s Booster", rewardPacks[1].getComment(), rewardPacks[2].getComment(), rewardPacks[0].getComment());
+            description += String.format("Prizes\nChampion: Keep drafted deck\n2+ round wins: Challenge Coin \n1+ round wins: %s Booster, %s Booster\n0 round wins: %s Booster", editionLabel.apply(rewardPacks[1].getComment()), editionLabel.apply(rewardPacks[2].getComment()), editionLabel.apply(rewardPacks[0].getComment()));
         } else if (format == AdventureEventController.EventFormat.Jumpstart) {
             description = "Event Type: Jumpstart\n";
             description += "Block: " + getCardBlock() + "\n";
@@ -909,7 +916,7 @@ public class AdventureEventData implements Serializable {
             description = "Event Type: Sealed Deck\n";
             description += "Block: " + getCardBlock() + "\n";
             description += "Boosters: " + packConfiguration.length + " Packs (" +
-                    String.join(", ", packConfiguration) + ")\n";
+                    Arrays.stream(packConfiguration).map(editionLabel).collect(Collectors.joining(", ")) + ")\n";
             description += "Competition Style: " + participants.length + " players, matches played as best of " +
                     eventRules.gamesPerMatch + ", " + (eventRules.getPairingDescription()) + "\n\n";
 
@@ -928,8 +935,8 @@ public class AdventureEventData implements Serializable {
             description += "Prizes\n";
             description += localizer.getMessage("advSealedChampionPrize", packConfiguration.length);
             description += "2+ wins: Silver Challenge Coin\n";
-            description += String.format("1+ wins: %s Booster, %s Booster\n", rewardPacks[1].getComment(), rewardPacks[2].getComment());
-            description += String.format("0 wins: %s Booster", rewardPacks[0].getComment());
+            description += String.format("1+ wins: %s Booster, %s Booster\n", editionLabel.apply(rewardPacks[1].getComment()), editionLabel.apply(rewardPacks[2].getComment()));
+            description += String.format("0 wins: %s Booster", editionLabel.apply(rewardPacks[0].getComment()));
         }
         return description;
     }

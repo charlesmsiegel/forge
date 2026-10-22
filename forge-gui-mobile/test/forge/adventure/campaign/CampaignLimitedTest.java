@@ -25,6 +25,35 @@ public class CampaignLimitedTest extends AdventureTestBase {
         return event;
     }
     private AdventurePlayer player() { return newPlayer(deckOf(card("Island", "TMP"), 40)); }
+    @Test public void eventEditionFormattingIsPresentationOnlyAndPreservesPrizeTiers() throws Exception {
+        for (EventFormat format : new EventFormat[]{EventFormat.Draft, EventFormat.Sealed}) {
+            AdventureEventData event = event(format);
+            event.cardBlock = forge.model.FModel.getBlocks().get("Tempest");
+            event.participants = new AdventureEventData.AdventureEventParticipant[8];
+            event.eventRules = new AdventureEventData.AdventureEventRules(format,
+                    AdventureEventData.PairingStyle.SingleElimination, 1f);
+            event.packConfiguration = new String[]{"TMP", "STH", "EXO"};
+            forge.deck.Deck[] packs = new forge.deck.Deck[3];
+            for (int i = 0; i < packs.length; i++) {
+                packs[i] = new forge.deck.Deck();
+                packs[i].setComment(event.packConfiguration[i]);
+            }
+            var field = AdventureEventData.class.getDeclaredField("rewardPacks");
+            field.setAccessible(true);
+            field.set(event, packs);
+            String plain = event.getDescription(null);
+            var seen = new java.util.ArrayList<String>();
+            String formatted = event.getDescription(null, code -> { seen.add(code); return "<" + code + ">"; });
+            assertEquals(seen, java.util.List.of("TMP", "STH", "EXO", "STH", "EXO", "TMP"));
+            assertTrue(formatted.contains("<TMP>, <STH>, <EXO>"), formatted);
+            assertTrue(formatted.contains("<STH> Booster, <EXO> Booster"), formatted);
+            assertTrue(formatted.endsWith("<TMP> Booster"), formatted);
+            assertEquals(event.description, plain, "UI tokens must never enter serialized description data");
+            assertEquals(event.packConfiguration, new String[]{"TMP", "STH", "EXO"});
+            for (int i = 0; i < packs.length; i++) assertEquals(packs[i].getComment(), event.packConfiguration[i]);
+            assertEquals(event.getDescription(null), plain);
+        }
+    }
     @Test public void draftPreviewAssignsEachPrizePackToItsActualWinTier() throws Exception {
         AdventureEventData event = event(EventFormat.Draft);
         event.cardBlock = forge.model.FModel.getBlocks().get("Tempest");

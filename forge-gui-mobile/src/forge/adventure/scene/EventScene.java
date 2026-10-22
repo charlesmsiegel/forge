@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.HorizontalGroup;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.Window;
@@ -25,6 +26,7 @@ import forge.adventure.stage.IAfterMatch;
 import forge.adventure.stage.WorldStage;
 import forge.adventure.util.AdventureEventController;
 import forge.adventure.util.Controls;
+import forge.adventure.util.EditionBadge;
 import forge.adventure.util.Current;
 import forge.adventure.world.WorldSave;
 import forge.deck.Deck;
@@ -151,10 +153,7 @@ public class EventScene extends MenuScene implements IAfterMatch {
         entryDialog = new Array<>();
         entryDialog.add(introDialog);
 
-        TypingLabel blessingScroll = Controls.newTypingLabel("[BLACK]" + currentEvent.getDescription(changes));
-        blessingScroll.skipToTheEnd();
-        blessingScroll.setAlignment(Align.topLeft);
-        blessingScroll.setWrap(true);
+        Table blessingScroll = descriptionTable();
 
         ui.onButtonPress("return", EventScene.this::back);
         ui.onButtonPress("advance", EventScene.this::advance);
@@ -205,6 +204,47 @@ public class EventScene extends MenuScene implements IAfterMatch {
         metaDraftTable.setVisible(false);
 
         refresh();
+    }
+
+    /** Only labels emitted by the event formatter become badges; ordinary text is untouched. */
+    private Table descriptionTable() {
+        List<String> editions = new java.util.ArrayList<>();
+        String description = currentEvent.getDescription(changes, code -> {
+            editions.add(code);
+            return "\u0001" + (editions.size() - 1) + "\u0002";
+        });
+        var marker = java.util.regex.Pattern.compile("\u0001(\\d+)\u0002");
+        Table table = new Table();
+        table.top().left();
+        for (String line : description.split("\n", -1)) {
+            var matches = marker.matcher(line);
+            if (!matches.find()) {
+                var label = descriptionLabel(line);
+                label.setWrap(true);
+                table.add(label).growX().minHeight(line.isEmpty() ? 8 : 0).left();
+            } else {
+                HorizontalGroup row = new HorizontalGroup().wrap().left().space(2);
+                int start = 0;
+                do {
+                    if (matches.start() > start) row.addActor(descriptionLabel(line.substring(start, matches.start())));
+                    var badge = EditionBadge.create(editions.get(Integer.parseInt(matches.group(1))));
+                    badge.setColor(Color.BLACK);
+                    row.addActor(badge);
+                    start = matches.end();
+                } while (matches.find());
+                if (start < line.length()) row.addActor(descriptionLabel(line.substring(start)));
+                table.add(row).growX().left();
+            }
+            table.row();
+        }
+        return table;
+    }
+
+    private TypingLabel descriptionLabel(String text) {
+        TypingLabel label = Controls.newTypingLabel("[BLACK]" + text);
+        label.skipToTheEnd();
+        label.setAlignment(Align.topLeft);
+        return label;
     }
 
     private void refresh() {
