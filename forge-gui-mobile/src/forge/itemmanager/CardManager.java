@@ -158,6 +158,16 @@ public class CardManager extends ItemManager<PaperCard> {
         }
 
         @Override
+        public String getTooltip(Entry<PaperCard, Integer> value, float x, float y, float w, float h) {
+            String code = value.getKey().getEdition();
+            if (!compactModeHandler.isCompactMode() && code != null && !code.isEmpty()
+                    && CardRenderer.getCardListSetBounds(0, 0, w, code).contains(x, y)) {
+                return forge.assets.EditionSymbols.describe(code).tooltip();
+            }
+            return null;
+        }
+
+        @Override
         public void drawValue(Graphics g, Entry<PaperCard, Integer> value, FSkinFont font, FSkinColor foreColor, FSkinColor backColor, boolean pressed, float x, float y, float w, float h) {
             CardRenderer.drawCardListItem(g, font, foreColor, value.getKey(), isInfinite() ? 0 : value.getValue(), getItemSuffix(value), x, y, w, h, compactModeHandler.isCompactMode());
         }

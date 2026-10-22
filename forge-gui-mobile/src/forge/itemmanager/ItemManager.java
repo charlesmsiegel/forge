@@ -301,6 +301,10 @@ public abstract class ItemManager<T extends InventoryItem> extends FContainer im
     }
 
     public abstract class ItemRenderer {
+        public String getTooltip(Entry<T, Integer> value, float x, float y, float w, float h) {
+            return null;
+        }
+
         public abstract float getItemHeight();
 
         public abstract boolean allowPressEffect(FList<Entry<T, Integer>> list, float x, float y);

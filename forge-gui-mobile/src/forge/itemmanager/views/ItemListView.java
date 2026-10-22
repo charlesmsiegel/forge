@@ -282,6 +282,13 @@ public final class ItemListView<T extends InventoryItem> extends ItemView<T> {
                         g.drawImage(FSkinImage.HDSTAR_FILLED, x + 1, y, starSize, starSize);
                     }
                 }
+
+                @Override
+                public String getTooltip(Entry<T, Integer> value, float x, float y, float w, float h) {
+                    // Match drawValue's checkbox reservation and one-pixel borders.
+                    if (maxSelections > 1) w -= h * 0.8f;
+                    return renderer.getTooltip(value, x - 1, y, w - 2, h);
+                }
             });
             setFont(FSkinFont.get(14));
         }

@@ -2141,6 +2141,13 @@ public class Graphics implements Disposable {
         bitmapFont.draw(batch, layout, x, y);
     }
 
+    /** Draw a centered icon-font label in local, top-left UI coordinates. */
+    public void drawSymbol(String symbol, BitmapFont font, Color color, float x, float y, float w, float h) {
+        GlyphLayout layout = new GlyphLayout(font, symbol, fade(color, fadeA), 0, com.badlogic.gdx.utils.Align.left, false);
+        font.draw(batch, layout, adjustX(x + (w - layout.width) / 2),
+                adjustY(y + (h - layout.height) / 2, 0));
+    }
+
     public void drawText(String text, FSkinFont font, FSkinColor skinColor, float x, float y, float w, float h, boolean wrap, int horzAlignment, boolean centerVertically) {
         drawText(text, font, skinColor.getColor(), x, y, w, h, wrap, horzAlignment, centerVertically);
     }

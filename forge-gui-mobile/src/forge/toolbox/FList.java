@@ -40,6 +40,42 @@ public class FList<T> extends FScrollPane implements Iterable<T> {
     private FSkinFont font;
     private ListItemRenderer<T> renderer;
     private int pressedIndex = -1;
+    private float hoverX;
+    private float hoverY;
+
+    @Override
+    public void buildTouchListeners(float screenX, float screenY, List<FDisplayObject> listeners) {
+        super.buildTouchListeners(screenX, screenY, listeners);
+        setHovered(!forge.gui.GuiBase.isMobile() && isEnabled() && isVisible()
+                && screenPos.contains(screenX, screenY));
+        hoverX = screenToLocalX(screenX);
+        hoverY = screenToLocalY(screenY);
+    }
+
+    @Override
+    protected void drawOnContainer(Graphics g) {
+        if (!isHovered() || !isEnabled() || renderer.layoutHorizontal()) return;
+        int index = getIndexAtPoint(hoverX, hoverY);
+        T value = getItemAt(index);
+        if (value == null) return;
+        float padding = getPadding();
+        String text = renderer.getTooltip(value, hoverX - padding,
+                hoverY - Math.round(getItemStartPosition(index)) - padding,
+                getWidth() - 2 * padding, renderer.getItemHeight() - 2 * padding);
+        if (text == null || text.isEmpty()) return;
+        FSkinFont tooltipFont = FSkinFont.get(12);
+        var visible = g.getVisibleBounds();
+        var parent = g.getBounds();
+        float width = Math.min(tooltipFont.getBounds(text).width + 12, visible.width);
+        float height = tooltipFont.getLineHeight() + 10;
+        float left = visible.x - parent.x;
+        float top = visible.y - parent.y;
+        float x = Math.max(left, Math.min(getLeft() + hoverX, left + visible.width - width));
+        float y = Math.max(top, Math.min(getTop() + hoverY - height - 6, top + visible.height - height));
+        g.fillRect(com.badlogic.gdx.graphics.Color.BLACK, x, y, width, height);
+        g.drawText(text, tooltipFont, com.badlogic.gdx.graphics.Color.WHITE,
+                x + 6, y + 5, width - 12, height - 10, false, Align.left, true);
+    }
 
     public FList() {
         initialize();
@@ -302,6 +338,10 @@ public class FList<T> extends FScrollPane implements Iterable<T> {
     }
 
     public static abstract class ListItemRenderer<V> {
+        public String getTooltip(V value, float x, float y, float w, float h) {
+            return null;
+        }
+
         public abstract float getItemHeight();
         public abstract boolean tap(Integer index, V value, float x, float y, int count);
         public abstract void drawValue(Graphics g, Integer index, V value, FSkinFont font, FSkinColor foreColor, FSkinColor backColor, boolean pressed, float x, float y, float w, float h);

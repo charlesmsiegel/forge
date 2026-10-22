@@ -25,6 +25,7 @@ import forge.CachedCardImage;
 import forge.Forge;
 import forge.Graphics;
 import forge.assets.FImage;
+import forge.assets.EditionLabelRenderer;
 import forge.assets.FImageComplex;
 import forge.assets.FRotatedImage;
 import forge.assets.FSkin;
@@ -504,6 +505,8 @@ public class CardRenderer {
     }
 
     public static void drawCardListItem(Graphics g, FSkinFont font, FSkinColor foreColor, FImageComplex cardArt, CardView card, String set, CardRarity rarity, int power, int toughness, String loyalty, int count, String suffix, float x, float y, float w, float h, boolean compactMode) {
+        final float rowX = x;
+        final float rowY = y;
         float cardArtHeight = h + 2 * FList.PADDING;
         float cardArtWidth = cardArtHeight * CARD_ART_RATIO;
         CardView.CardStateView cardCurrentState = card.getCurrentState();
@@ -575,7 +578,8 @@ public class CardRenderer {
         if (!StringUtils.isEmpty(set)) {
             float setWidth = getSetWidth(typeFont, set);
             availableTypeWidth -= setWidth;
-            drawSetLabel(g, typeFont, set, rarity, x + availableTypeWidth + SET_BOX_MARGIN, y - SET_BOX_MARGIN, setWidth, lineHeight + 2 * SET_BOX_MARGIN);
+            var bounds = getCardListSetBounds(rowX, rowY, w, set);
+            drawSetLabel(g, typeFont, set, rarity, bounds.x, bounds.y, bounds.width, bounds.height);
         }
         String type = CardDetailUtil.formatCardType(card.getCurrentState(), true);
         if (cardCurrentState.isCreature()) { //include P/T or Loyalty at end of type
@@ -612,11 +616,17 @@ public class CardRenderer {
         return font.getBounds(set).width + font.getCapHeight();
     }
 
+    public static com.badlogic.gdx.math.Rectangle getCardListSetBounds(float x, float y, float w, String set) {
+        FSkinFont font = FSkinFont.get(12);
+        return EditionLabelRenderer.cardListBounds(x, y, w, getSetWidth(font, set),
+                font.getLineHeight(), MANA_SYMBOL_SIZE, FList.PADDING, SET_BOX_MARGIN);
+    }
+
     public static void drawSetLabel(Graphics g, FSkinFont font, String set, CardRarity rarity, float x, float y, float w, float h) {
         Color backColor = getRarityColor(rarity);
         Color foreColor = FSkinColor.getHighContrastColor(backColor);
         g.fillRect(backColor, x, y, w, h);
-        g.drawText(set, font, foreColor, x, y, w, h, false, Align.center, true);
+        EditionLabelRenderer.draw(g, font, set, foreColor, x, y, w, h);
     }
 
     public static void drawCard(Graphics g, IPaperCard pc, float x, float y, float w, float h, CardStackPosition pos) {
