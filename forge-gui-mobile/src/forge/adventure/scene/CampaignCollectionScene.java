@@ -10,6 +10,7 @@ import forge.adventure.util.Controls;
 import forge.adventure.util.Current;
 import forge.adventure.util.Reward;
 import forge.adventure.util.RewardActor;
+import forge.adventure.util.EditionBadge;
 import forge.card.CardRarity;
 import java.util.*;
 import java.util.List;
@@ -94,9 +95,10 @@ public final class CampaignCollectionScene extends UIScene {
             final int index=i;var entry=visible.get(i);var copy=entry.copy();
             String name=copy.card.getName();int limit=Forge.isLandscapeMode()?48:30;if(name.length()>limit)name=name.substring(0,limit-1)+"…";
             String id=copy.id.substring(Math.max(0,copy.id.length()-8));
-            String label=name+"\n[%80]"+CampaignCollection.printingLabel(copy.card)+"\ncopy …"+id
+            String label=name+"\n[%80]"+CampaignCollection.printingDetails(copy.card)+"\ncopy …"+id
                     +(entry.protectedCopy()?" • protected":"")+" • "+(entry.available()?"available":"home reserve");
             var button=Controls.newTextButton(label,()->{detail=index;showDetail();});
+            button.add(EditionBadge.create(copy.card.getEdition())).width(30).padRight(4);
             rows.add(button).width(root.getWidth()-16).height(58).padBottom(4);rows.row();
             addToSelectable(new Selectable<>(button){@Override public void onSelect(UIScene scene){scroller.scrollTo(button.getX(),button.getY(),button.getWidth(),button.getHeight());}});
         }
@@ -117,13 +119,15 @@ public final class CampaignCollectionScene extends UIScene {
         TextraLabel heading=ui.findActor("heading");heading.setText("[BLACK]Printing and physical copy");
         preview=new RewardActor(new Reward(copy.card,true),false,RewardScene.Type.RewardChoice,false);
         preview.setTouchable(Touchable.disabled);
-        String text=copy.card.getName()+"\n"+CampaignCollection.printingLabel(copy.card)+"\nArtist: "+copy.card.getArtist()
+        String text=copy.card.getName()+"\n"+CampaignCollection.printingDetails(copy.card)+"\nArtist: "+copy.card.getArtist()
                 +"\nRarity: "+copy.card.getRarity().getLongName()+"\n\nPhysical copy: "+copy.id
                 +"\n"+(entry.protectedCopy()?"Protected":"Unprotected")+" • "+(entry.available()?"Available now":"At home during this expedition")
                 +"\nActive deck uses "+entry.deckCopies()+" of this exact printing/finish."
                 +"\n\n"+copy.card.getRules().getOracleText();
         var label=Controls.newTextraLabel("[WHITE][%85]"+text);label.setWrap(true);
-        Table words=new Table();words.top().left().add(label).width(Forge.isLandscapeMode()?root.getWidth()-134:root.getWidth()-20).pad(5);
+        Table words=new Table();words.top().left();
+        words.add(EditionBadge.create(copy.card.getEdition())).left().pad(5);words.row();
+        words.add(label).width(Forge.isLandscapeMode()?root.getWidth()-134:root.getWidth()-20).pad(5);
         ScrollPane reading=new ScrollPane(words,Controls.getSkin());reading.setScrollingDisabled(true,false);reading.setFadeScrollBars(false);
         if(Forge.isLandscapeMode()){root.add(preview).size(110,154).padRight(8);root.add(reading).grow();}
         else{root.top().add(preview).size(126,176);root.row();root.add(reading).grow().padTop(5);}

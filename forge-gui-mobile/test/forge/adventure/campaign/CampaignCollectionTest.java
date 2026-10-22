@@ -9,6 +9,14 @@ import static org.testng.Assert.*;
 
 public class CampaignCollectionTest extends AdventureTestBase {
     private forge.item.PaperCard art(int index) { return StaticData.instance().getCommonCards().getCard("Island","M10",index); }
+    @Test public void symbolAdjacentDetailsRetainCollectorArtAndFinishWithoutChangingPlainLabels() {
+        for (var printing : List.of(art(1), art(2), art(1).getFoiled())) {
+            String details = "#" + printing.getCollectorNumber() + " • Art " + printing.getArtIndex()
+                    + (printing.isFoil() ? " • foil" : " • regular");
+            assertEquals(CampaignCollection.printingDetails(printing), details);
+            assertEquals(CampaignCollection.printingLabel(printing), "M10 " + details);
+        }
+    }
     @Test public void basicArtAndFoilRemainSeparatePhysicalObjectsAcrossSave() {
         var a=art(1);var b=art(2);assertNotEquals(a,b);
         CardIdentityLedger ledger=new CardIdentityLedger();

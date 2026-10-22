@@ -53,6 +53,9 @@ public final class CampaignCollection {
         return completion(edition,universe,forge.StaticData.instance().getCommonCards().getAllCards(),owned);
     }
     public static String printingLabel(PaperCard card) {
-        return card.getEdition()+" #"+card.getCollectorNumber()+" • Art "+card.getArtIndex()+(card.isFoil()?" • foil":" • regular");
+        return card.getEdition()+" "+printingDetails(card);
+    }
+    public static String printingDetails(PaperCard card) {
+        return "#"+card.getCollectorNumber()+" • Art "+card.getArtIndex()+(card.isFoil()?" • foil":" • regular");
     }
 }
