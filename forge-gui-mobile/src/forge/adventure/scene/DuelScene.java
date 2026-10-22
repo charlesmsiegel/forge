@@ -26,6 +26,7 @@ import forge.adventure.player.AdventurePlayer;
 import forge.adventure.stage.GameHUD;
 import forge.adventure.stage.IAfterMatch;
 import forge.adventure.util.AdventureEventController;
+import forge.adventure.util.AnteCardDisplay;
 import forge.adventure.util.Config;
 import forge.adventure.util.Current;
 import forge.assets.FBufferedImage;
@@ -379,9 +380,7 @@ public class DuelScene extends ForgeScene {
 
     private void showAnteCardPopup(String title, PaperCard card, boolean won, Runnable onDone) {
         Localizer localizer = Forge.getLocalizer();
-        CardView cardView = CardView.getCardForUi(card);
-
-        cardDisplay.setCard(cardView);
+        AnteCardDisplay cardDisplay = new AnteCardDisplay(List.of(card), 0);
         cardDisplay.setHeight(Forge.getScreenHeight() / 3f);
 
         int ownedCount = Current.player().getCollectionCards(true).count(card);
@@ -411,50 +410,14 @@ public class DuelScene extends ForgeScene {
 
     /** Shows the exact printings both sides put up before the duel (MVP.md 13). */
     private void showAnteStakePopup(AnteStake stake, Runnable onDone) {
-        List<CardView> views = new ArrayList<>();
-        for (PaperCard pc : stake.playerCards) views.add(CardView.getCardForUi(pc));
-        for (PaperCard pc : stake.opponentCards) views.add(CardView.getCardForUi(pc));
-        final int playerCount = stake.playerCards.size();
-
-        FDisplayObject cardDisplay = new FDisplayObject() {
-            private float cardWidth() { return Math.min(getHeight() / FCardPanel.ASPECT_RATIO, getWidth() / Math.max(1f, views.size() * 1.15f + 0.3f)); }
-            private float gap() { return cardWidth() * 0.15f; }
-            private float startX() {
-                float w = cardWidth(), gap = gap();
-                float total = views.size() * w + Math.max(0, views.size() - 1) * gap
-                        + (playerCount > 0 && playerCount < views.size() ? gap * 2 : 0);
-                return (getWidth() - total) / 2;
-            }
-            private int indexAt(float x) {
-                float w = cardWidth(), gap = gap(), xPos = startX();
-                for (int i = 0; i < views.size(); i++) {
-                    if (i == playerCount && playerCount > 0) xPos += gap * 2;
-                    if (x >= xPos && x <= xPos + w) return i;
-                    xPos += w + gap;
-                }
-                return -1;
-            }
-            @Override
-            public boolean tap(float x, float y, int count) {
-                int idx = indexAt(x);
-                if (idx >= 0) CardZoom.show(views.get(idx));
-                return true;
-            }
-            @Override
-            public void draw(Graphics g) {
-                float h = getHeight(), w = cardWidth(), gap = gap(), xPos = startX();
-                for (int i = 0; i < views.size(); i++) {
-                    if (i == playerCount && playerCount > 0) xPos += gap * 2;
-                    CardRenderer.drawCard(g, views.get(i), xPos, 0, w, h, CardStackPosition.Top);
-                    xPos += w + gap;
-                }
-            }
-        };
+        List<PaperCard> cards = new ArrayList<>(stake.playerCards);
+        cards.addAll(stake.opponentCards);
+        AnteCardDisplay cardDisplay = new AnteCardDisplay(cards, stake.playerCards.size());
         cardDisplay.setHeight(Forge.getScreenHeight() / 3);
 
         String message = (stake.kind == AnteStake.Kind.RECLAMATION ? "Reclamation ante." : "Ante duel.")
-                + "\nYou risk: " + describeAll(stake.playerCards)
-                + "\n" + enemy.getName() + " risks: " + describeAll(stake.opponentCards)
+                + "\nYou risk: " + anteCardNames(stake.playerCards)
+                + "\n" + enemy.getName() + " risks: " + anteCardNames(stake.opponentCards)
                 + forge.adventure.campaign.CampaignPresentation.anteWarning(stake, CampaignState.instance().progression().protectedIds(), MapStage.getInstance().isPersistentLifeMap());
 
         FOptionPane popup = new FOptionPane(message, null, "Ante", null, cardDisplay,
@@ -471,6 +434,10 @@ public class DuelScene extends ForgeScene {
         for (PaperCard pc : cards)
             parts.add(pc.getName() + " (" + pc.getEdition() + " #" + pc.getCollectorNumber() + (pc.isFoil() ? ", foil" : "") + ")");
         return String.join(", ", parts);
+    }
+
+    private static String anteCardNames(List<PaperCard> cards) {
+        return cards.isEmpty() ? "nothing" : String.join(", ", cards.stream().map(PaperCard::getName).toList());
     }
 
     void addEffects(RegisteredPlayer player, Array<EffectData> effects) {
