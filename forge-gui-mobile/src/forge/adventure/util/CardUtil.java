@@ -974,6 +974,17 @@ public class CardUtil {
     }
 
     public static Collection<PaperCard> getFullCardPool(boolean allCardVariants) {
+        forge.adventure.campaign.CardUniverse universe = forge.adventure.campaign.CampaignState.instance()
+                .universeFor(forge.adventure.campaign.CampaignConfig.instance());
+        if (universe != null) {
+            // Database collection views contain only loaded scripts. The frozen name snapshot,
+            // not cards previously viewed or owned, defines the generation population.
+            // Resolve those names before retaining the existing edition/printing filters below.
+            for (String name : universe.legalNames()) {
+                if (universe.allowsGeneratedName(name))
+                    FModel.getMagicDb().getCommonCards().getRules(name, false);
+            }
+        }
         ConfigData configData = Config.instance().getConfigData();
         if (configData.allowedEditions != null && configData.allowedEditions.length > 0) {
             Set<String> allowed = new HashSet<>(Arrays.asList(configData.allowedEditions));
