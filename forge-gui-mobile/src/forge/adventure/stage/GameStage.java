@@ -15,6 +15,7 @@ import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
@@ -204,7 +205,11 @@ public abstract class GameStage extends Stage {
      * wrapped text, skin padding and button heights share the actual HUD coordinate system. */
     static ScrollPane fitOptionsDialog(Dialog options, float stageHeight, ScrollPane.ScrollPaneStyle style) {
         var cell = options.getContentTable().getCells().first();
-        ScrollPane scroll = new ScrollPane(cell.getActor(), style);
+        // Table lays out wrapped labels with setBounds. A direct ScrollPane child
+        // receives setSize, which updates TypingLabel's target width without rewrapping.
+        Table content = new Table();
+        content.add(cell.getActor()).growX();
+        ScrollPane scroll = new ScrollPane(content, style);
         scroll.setScrollingDisabled(true, false);
         scroll.setFadeScrollBars(false);
         cell.setActor(scroll);
