@@ -597,7 +597,7 @@ public class RewardScene extends UIScene {
                     mul *= Forge.isLandscapeMode() ? 1f : 1.4f;
             }
         }
-        cardWidth = (cardHeight / CARD_WIDTH_TO_HEIGHT) * mul;
+        cardWidth = adjustedCardWidth(cardHeight, mul, targetWidth, numberOfColumns);
 
         yOff += (targetHeight - (cardHeight * numberOfRows)) / 2f;
         xOff += (targetWidth - (cardWidth * numberOfColumns)) / 2f;
@@ -654,6 +654,15 @@ public class RewardScene extends UIScene {
             updateBuyButtons();
             updateRestockButton();
         }
+    }
+
+    /**
+     * Device/user adjustment is a preferred width, not permission to exceed the selected grid.
+     * Bound each column by the container after adjustment so centering cannot clip either edge;
+     * fitting sizes and the existing row/button geometry remain unchanged on every screen shape.
+     */
+    static float adjustedCardWidth(float cardHeight, float multiplier, float availableWidth, int columns) {
+        return Math.min((cardHeight / CARD_WIDTH_TO_HEIGHT) * multiplier, availableWidth / columns);
     }
 
     private void updateBuyButtons() {
