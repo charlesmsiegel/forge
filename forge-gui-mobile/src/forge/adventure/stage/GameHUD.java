@@ -278,17 +278,13 @@ public class GameHUD extends Stage {
     }
 
     private void openMap() {
-        if (console.isVisible())
-            return;
-        if (Forge.advFreezePlayerControls)
+        if (navigationBlocked() || console.isVisible())
             return;
         Forge.switchScene(MapViewScene.instance());
     }
 
     private void logbook() {
-        if (console.isVisible())
-            return;
-        if (Forge.advFreezePlayerControls)
+        if (navigationBlocked() || console.isVisible())
             return;
         Forge.switchScene(QuestLogScene.instance(Forge.getCurrentScene()));
     }
@@ -780,30 +776,24 @@ public class GameHUD extends Stage {
     }
 
     private void openDeck() {
-        if (console.isVisible())
-            return;
-        if (Forge.advFreezePlayerControls)
+        if (navigationBlocked() || console.isVisible())
             return;
         Forge.switchScene(DeckSelectScene.instance());
     }
 
     private void openInventory() {
-        if (console.isVisible())
-            return;
-        if (Forge.advFreezePlayerControls)
+        if (navigationBlocked() || console.isVisible())
             return;
         WorldSave.requestPreview();
         Forge.switchScene(InventoryScene.instance());
     }
 
     private void exitToWorldMap() {
-        if (console.isVisible())
+        if (navigationBlocked() || console.isVisible())
             return;
         if (!MapStage.getInstance().isInMap()) //prevent showing this dialog to WorldMap
             return;
         if (!MapStage.getInstance().canEscape())
-            return;
-        if (Forge.advFreezePlayerControls)
             return;
         dialog.getButtonTable().clear();
         dialog.getContentTable().clear();
@@ -821,13 +811,11 @@ public class GameHUD extends Stage {
     }
 
     private void bookmark() {
-        if (console.isVisible())
+        if (navigationBlocked() || console.isVisible())
             return;
         if (!MapStage.getInstance().isInMap())
             return;
         if (!MapStage.getInstance().canEscape())
-            return;
-        if (Forge.advFreezePlayerControls)
             return;
         if (MapStage.getInstance().isInMap()) {
             if (MapStage.getInstance().getChanges().isBookmarked()) {
@@ -866,11 +854,14 @@ public class GameHUD extends Stage {
     }
 
     private void menu() {
-        if (console.isVisible())
-            return;
-        if (Forge.advFreezePlayerControls)
+        if (navigationBlocked() || console.isVisible())
             return;
         gameStage.openMenu();
+    }
+
+    private boolean navigationBlocked() {
+        GameStage activeStage = MapStage.getInstance().isInMap() ? MapStage.getInstance() : gameStage;
+        return Forge.advFreezePlayerControls || activeStage.isPaused();
     }
 
     private void setDisabled(Actor actor, boolean value, String enabled, String disabled) {

@@ -1028,21 +1028,18 @@ public class MapStage extends GameStage {
             float attackDuration = Math.max(1f,
                     player.getActionAnimationDuration(CharacterSprite.AnimationTypes.Attack, 1f));
             currentMob.playEffect(Paths.EFFECT_BLOOD, 0.5f);
-            Timer.schedule(new Timer.Task() {
-                @Override
-                public void run() {
-                    currentMob.setAnimation(CharacterSprite.AnimationTypes.Death);
-                    currentMob.resetCollisionHeight();
-                    float deathDuration = currentMob.getActionAnimationDuration(CharacterSprite.AnimationTypes.Death, 0.3f);
-                    startPause(deathDuration, () -> {
-                        MapStage.this.getReward();
-                        AdventureQuestController.instance().updateQuestsWin(currentMob,enemies);
-                        AdventureQuestController.instance().showQuestDialogs(MapStage.this);
-                        currentMob = null;
-                    });
-                    player.setAnimation(CharacterSprite.AnimationTypes.Idle);
-                }
-            }, attackDuration);
+            startPause(attackDuration, () -> {
+                currentMob.setAnimation(CharacterSprite.AnimationTypes.Death);
+                currentMob.resetCollisionHeight();
+                float deathDuration = currentMob.getActionAnimationDuration(CharacterSprite.AnimationTypes.Death, 0.3f);
+                startPause(deathDuration, () -> {
+                    MapStage.this.getReward();
+                    AdventureQuestController.instance().updateQuestsWin(currentMob,enemies);
+                    AdventureQuestController.instance().showQuestDialogs(MapStage.this);
+                    currentMob = null;
+                });
+                player.setAnimation(CharacterSprite.AnimationTypes.Idle);
+            });
         } else {
             currentMob.clearCollisionHeight();
             player.setAnimation(CharacterSprite.AnimationTypes.Hit);

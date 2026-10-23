@@ -408,7 +408,8 @@ public abstract class GameStage extends Stage {
     }
 
     public void startPause(float i) {
-        startPause(i, null);
+        // An idle/UI pause may extend an animation, but cannot cancel its result.
+        startPause(Math.max(i, animationTimeout), onEndAction);
     }
 
     public void startPause(float i, Runnable runnable) {
@@ -418,7 +419,9 @@ public abstract class GameStage extends Stage {
     }
 
     public boolean isPaused() {
-        return animationTimeout > 0;
+        // Result ownership lasts through the frame after the timer expires, until
+        // act consumes the callback (which may schedule the next animation phase).
+        return animationTimeout > 0 || onEndAction != null;
     }
 
     public GameStage() {

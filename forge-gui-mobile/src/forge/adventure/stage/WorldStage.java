@@ -4,7 +4,6 @@ import com.badlogic.gdx.math.GridPoint2;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.utils.Timer;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import forge.Forge;
 import forge.OverlayText;
@@ -185,22 +184,19 @@ public class WorldStage extends GameStage implements SaveFileContent {
             float attackDuration = Math.max(1f,
                     player.getActionAnimationDuration(CharacterSprite.AnimationTypes.Attack, 1f));
             currentMob.playEffect(Paths.EFFECT_BLOOD, 0.5f);
-            Timer.schedule(new Timer.Task() {
-                @Override
-                public void run() {
-                    currentMob.setAnimation(CharacterSprite.AnimationTypes.Death);
-                    currentMob.resetCollisionHeight();
-                    float deathDuration = currentMob.getActionAnimationDuration(CharacterSprite.AnimationTypes.Death, 0.3f);
-                    startPause(deathDuration, () -> {
-                        RewardScene.instance().loadRewards(currentMob.getRewards(), RewardScene.Type.Loot, null);
-                        WorldStage.this.removeEnemy(currentMob);
-                        AdventureQuestController.instance().updateQuestsWin(currentMob);
-                        AdventureQuestController.instance().showQuestDialogs(MapStage.getInstance());
-                        Forge.switchScene(RewardScene.instance());
-                        currentMob = null;
-                    });
-                }
-            }, attackDuration);
+            startPause(attackDuration, () -> {
+                currentMob.setAnimation(CharacterSprite.AnimationTypes.Death);
+                currentMob.resetCollisionHeight();
+                float deathDuration = currentMob.getActionAnimationDuration(CharacterSprite.AnimationTypes.Death, 0.3f);
+                startPause(deathDuration, () -> {
+                    RewardScene.instance().loadRewards(currentMob.getRewards(), RewardScene.Type.Loot, null);
+                    WorldStage.this.removeEnemy(currentMob);
+                    AdventureQuestController.instance().updateQuestsWin(currentMob);
+                    AdventureQuestController.instance().showQuestDialogs(MapStage.getInstance());
+                    Forge.switchScene(RewardScene.instance());
+                    currentMob = null;
+                });
+            });
         } else {
             currentMob.clearCollisionHeight();
             player.setAnimation(CharacterSprite.AnimationTypes.Hit);
