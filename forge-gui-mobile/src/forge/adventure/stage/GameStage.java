@@ -14,6 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
@@ -198,6 +199,25 @@ public abstract class GameStage extends Stage {
         dialogStage.setScrollFocus(scroll);
     }
 
+    /** Keep the choice buttons in their existing focus table; scroll only the explanation
+     * when its natural height would push the dialog off screen. Measure after packing so
+     * wrapped text, skin padding and button heights share the actual HUD coordinate system. */
+    static ScrollPane fitOptionsDialog(Dialog options, float stageHeight, ScrollPane.ScrollPaneStyle style) {
+        var cell = options.getContentTable().getCells().first();
+        ScrollPane scroll = new ScrollPane(cell.getActor(), style);
+        scroll.setScrollingDisabled(true, false);
+        scroll.setFadeScrollBars(false);
+        cell.setActor(scroll);
+        options.pack();
+        float overflow = options.getHeight() - (stageHeight - 12f);
+        if (overflow > 0) {
+            cell.height(Math.max(1f, scroll.getHeight() - overflow));
+            options.getContentTable().invalidateHierarchy();
+            options.pack();
+        }
+        return scroll;
+    }
+
     private void showOptionsDialogActor(Actor content, java.util.List<String> labels, java.util.List<Runnable> actions) {
         dialog.getContentTable().clear();
         dialog.getButtonTable().clear();
@@ -213,7 +233,10 @@ public abstract class GameStage extends Stage {
         }
         dialog.setKeepWithinStage(true);
         setDialogStage(GameHUD.getInstance());
+        ScrollPane scroll = fitOptionsDialog(dialog, dialogStage.getHeight(),
+                Controls.getSkin().get(ScrollPane.ScrollPaneStyle.class));
         showDialog();
+        dialogStage.setScrollFocus(scroll);
     }
 
     /**
