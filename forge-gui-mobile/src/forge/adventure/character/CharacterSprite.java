@@ -3,6 +3,7 @@ package forge.adventure.character;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.*;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.utils.Array;
 import forge.adventure.data.DialogData;
@@ -32,9 +33,10 @@ public class CharacterSprite extends MapActor {
     public DialogData.ConditionData[] spawnConditions = new DialogData.ConditionData[0]; //List of conditions for the sprite to spawn.
     private static final Color batchColor = new Color();
     private static final Vector2 moveAngle = new Vector2();
+    private final Rectangle footprintBounds = new Rectangle();
     public CharacterSprite(int id, String path) {
         super(id);
-        collisionHeight = 0.4f;
+        collisionHeight = DEFAULT_COLLISION_HEIGHT;
         atlasPath = path;
         load(path);
     }
@@ -45,7 +47,17 @@ public class CharacterSprite extends MapActor {
 
     @Override
     void updateBoundingRect() {//We want a slimmer box for the player entity so it can navigate terrain without getting stuck.
-        boundingRect.set(getX() + 4, getY(), getWidth() - 6, getHeight() * collisionHeight);
+        setFootprintBounds(boundingRect, collisionHeight);
+    }
+
+    private void setFootprintBounds(Rectangle target, float height) {
+        target.set(getX() + 4, getY(), getWidth() - 6, getHeight() * height);
+    }
+
+    /** Entrance suppression follows physical overlap, even during post-duel/retreat immunity. */
+    public boolean overlapsFootprint(Rectangle other) {
+        setFootprintBounds(footprintBounds, DEFAULT_COLLISION_HEIGHT);
+        return footprintBounds.overlaps(other);
     }
 
     protected void load(String path) {

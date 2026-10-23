@@ -233,8 +233,11 @@ public class WorldStage extends GameStage implements SaveFileContent {
                 {
                     continue;
                 }
-                if (player.collideWith(point.getBoundingRect())) {
+                if (player.overlapsFootprint(point.getBoundingRect())) {
                     if (point == collidingPoint) {
+                        continue;
+                    }
+                    if (!player.collideWith(point.getBoundingRect())) {
                         continue;
                     }
                     // The loadPOI generates booster and other things that may take time to load, so show a little loading text.
@@ -428,7 +431,7 @@ public class WorldStage extends GameStage implements SaveFileContent {
             for (Actor actor : foregroundSprites.getChildren()) {
                 if (actor.getClass() == PointOfInterestMapSprite.class) {
                     PointOfInterestMapSprite point = (PointOfInterestMapSprite) actor;
-                    if (player.collideWith(point.getBoundingRect())) {
+                    if (player.overlapsFootprint(point.getBoundingRect())) {
                         collidingPoint = point;
                     }
                 }

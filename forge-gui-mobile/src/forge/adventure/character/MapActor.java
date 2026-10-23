@@ -56,7 +56,8 @@ public class MapActor extends Actor {
     }
 
     Texture debugTexture;
-    protected float collisionHeight = 0.4f;
+    protected static final float DEFAULT_COLLISION_HEIGHT = 0.4f;
+    protected float collisionHeight = DEFAULT_COLLISION_HEIGHT;
     final int objectId;
     Array<CurrentEffect> effects = new Array<>();
 
@@ -248,7 +249,7 @@ public class MapActor extends Actor {
     }
 
     public void resetCollisionHeight() {
-        collisionHeight = 0.4f;
+        collisionHeight = DEFAULT_COLLISION_HEIGHT;
     }
 
     public void clearCollisionHeight() {
