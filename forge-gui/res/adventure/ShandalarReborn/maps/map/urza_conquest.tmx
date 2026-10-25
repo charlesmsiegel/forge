@@ -35,7 +35,7 @@
  <properties>
   <property name="persistentLife" type="bool" value="true" />
   <property name="respawnEnemies" type="bool" value="true" />
-  <property name="campaignLayoutRevision" value="authored-v1:95fb807702b7515b" />
+  <property name="campaignLayoutRevision" value="authored-v1:3a3a9a676944d508" />
  </properties>
  <objectgroup id="900" name="Campaign places">
   <object id="38" template="../../../common/maps/obj/entry_up.tx" x="232" y="432">
@@ -43,7 +43,7 @@
     <property name="teleport" value="" />
    </properties>
   </object>
-  <object id="900" template="../../../common/maps/obj/enemy.tx" x="112" y="96" type="enemy">
+  <object id="900" template="../../../common/maps/obj/enemy.tx" x="128" y="112" type="enemy">
    <properties>
     <property name="enemy" value="Master Blue Wizard" />
     <property name="storyEncounter" value="urza-conquest" />

@@ -52,6 +52,9 @@
     "id": "urza-conquest",
     "map": "maps/map/urza_conquest.tmx",
     "source": "fort/fort_colorless_6_study.tmx",
+    "actorPositions": {
+      "900": [128, 112]
+    },
     "title": "Urza Unbound: The Inner Study",
     "description": "Beyond the workshop is a study unconstrained by one historical era. Its artifacts are tools, not favors from the rules of Magic. A true conquest here will be remembered."
   },

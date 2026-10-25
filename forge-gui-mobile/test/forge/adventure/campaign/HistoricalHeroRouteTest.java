@@ -30,7 +30,16 @@ public class HistoricalHeroRouteTest {
 
     @Test
     public void fifthDawnActorsHaveRoutesWithHeroClearance() throws Exception {
-        File file = new File(AdventureTestBase.PLANE_DIR + "maps/map/fifth-dawn.tmx");
+        assertActorsHaveRoutes("fifth-dawn");
+    }
+
+    @Test
+    public void urzaStudyActorsHaveRoutesWithHeroClearance() throws Exception {
+        assertActorsHaveRoutes("urza_conquest");
+    }
+
+    private static void assertActorsHaveRoutes(String mapName) throws Exception {
+        File file = new File(AdventureTestBase.PLANE_DIR + "maps/map/" + mapName + ".tmx");
         Element root = xml(file);
         int tileColumns = Integer.parseInt(root.getAttribute("width"));
         int width = tileColumns * 16, height = Integer.parseInt(root.getAttribute("height")) * 16;
@@ -106,7 +115,7 @@ public class HistoricalHeroRouteTest {
             for (int py = Math.max(0, y - 6); py < Math.min(height, y + 16); py++)
                 for (int px = Math.max(0, x - 9); px < Math.min(width, x + 16); px++)
                     reachable |= reached[py * width + px];
-            assertTrue(reachable, "Fifth Dawn actor " + object.getAttribute("id") + " has no hero-clearance route");
+            assertTrue(reachable, mapName + " actor " + object.getAttribute("id") + " has no hero-clearance route");
         }
     }
 
