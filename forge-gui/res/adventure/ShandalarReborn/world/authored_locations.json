@@ -94,6 +94,14 @@
     "id": "fifth-dawn",
     "map": "maps/map/fifth-dawn.tmx",
     "source": "fort/fort_blue_5_temple.tmx",
+      "actorPositions": {
+        "58": [336, 48],
+        "304": [208, 64],
+        "57": [384, 64],
+        "63": [224, 272],
+        "901": [272, 48],
+        "1900": [96, 128]
+      },
     "title": "Fifth Dawn: The Sunburst Temple",
     "description": "Five colors of mana meet beneath the new dawn. The convergence marks the end of the Mirrodin block expedition and the beginning of repeatable mastery."
   }

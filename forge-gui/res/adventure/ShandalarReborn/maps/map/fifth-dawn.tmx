@@ -37,7 +37,7 @@
  <properties>
   <property name="persistentLife" type="bool" value="true" />
   <property name="respawnEnemies" type="bool" value="false" />
-  <property name="campaignLayoutRevision" value="authored-v1:06d92cae72311fa5" />
+  <property name="campaignLayoutRevision" value="authored-v1:ce9b2e79b750765f" />
  </properties>
  <objectgroup id="900" name="Campaign places">
   <object id="38" template="../../../common/maps/obj/portal.tx" x="200" y="480" type="expeditionGate">
@@ -49,7 +49,7 @@
     <property name="region" value="mirrodin" />
    </properties>
   </object>
-  <object id="58" template="../../../common/maps/obj/enemy.tx" x="464" y="432">
+  <object id="58" template="../../../common/maps/obj/enemy.tx" x="336" y="48">
    <properties>
     <property name="enemy" value="Sunburst Convergence" />
     <property name="threatRange" type="int" value="0" />
@@ -57,13 +57,13 @@
     <property name="completesChapter" value="fifth-dawn" />
    </properties>
   </object>
-  <object id="304" template="../../../common/maps/obj/shop.tx" x="0" y="32">
+  <object id="304" template="../../../common/maps/obj/shop.tx" x="208" y="64">
    <properties>
     <property name="shopList" value="Fifth Dawn Trader" />
     <property name="hasSign" type="bool" value="false" />
    </properties>
   </object>
-  <object id="57" template="../../../common/maps/obj/enemy.tx" x="432" y="16">
+  <object id="57" template="../../../common/maps/obj/enemy.tx" x="384" y="64">
    <properties>
     <property name="enemy" value="Tangle Witness" />
     <property name="threatRange" type="int" value="40" />
@@ -75,7 +75,7 @@
     <property name="threatRange" type="int" value="40" />
    </properties>
   </object>
-  <object id="63" template="../../../common/maps/obj/enemy.tx" x="48" y="320">
+  <object id="63" template="../../../common/maps/obj/enemy.tx" x="224" y="272">
    <properties>
     <property name="enemy" value="Vulshok Spark Guard" />
     <property name="threatRange" type="int" value="40" />
@@ -95,14 +95,14 @@
     <property name="portalState" value="active" />
    </properties>
   </object>
-  <object id="901" template="../../../common/maps/obj/dialog.tx" type="campaignLimited" x="160" y="16" width="16" height="16">
+  <object id="901" template="../../../common/maps/obj/dialog.tx" type="campaignLimited" x="272" y="48" width="16" height="16">
    <properties>
     <property name="type" value="campaignLimited" />
     <property name="hidden" type="bool" value="false" />
     <property name="organizer" value="mirrodin-limited" />
    </properties>
   </object>
-  <object id="1900" template="../../../common/maps/obj/dialog.tx" type="dialog" x="64" y="160">
+  <object id="1900" template="../../../common/maps/obj/dialog.tx" type="dialog" x="96" y="128">
    <properties>
     <property name="type" value="dialog" />
     <property name="hidden" value="false" />
