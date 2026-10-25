@@ -99,7 +99,7 @@
     <property name="type" value="dialog" />
     <property name="hidden" value="false" />
     <property name="campaignLore" value="fallen-empires" />
-    <property name="dialog" value="{&quot;text&quot;: &quot;Sarpadia: The Fractured Frontier\nThallids, Homarids, Thrulls and Icatians contest a dying order. Their cards share one historical set; the council guards the expedition checkpoint and its sealed reward.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}" />
+    <property name="dialog" value="[{&quot;text&quot;: &quot;Sarpadia: The Fractured Frontier\nThallids, Homarids, Thrulls and Icatians contest a dying order. Their cards share one historical set; the council guards the expedition checkpoint and its sealed reward.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}]" />
    </properties>
   </object>
  </objectgroup>

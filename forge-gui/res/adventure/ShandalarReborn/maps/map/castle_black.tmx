@@ -66,7 +66,7 @@
     <property name="type" value="dialog" />
     <property name="hidden" value="false" />
     <property name="campaignLore" value="guardian-black" />
-    <property name="dialog" value="{&quot;text&quot;: &quot;The Court of Debts\nVeyra calls the seal a debt owed by the living to the dead. Her sentries collect their stakes through ordinary ante; there is no bargain that replaces victory.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}" />
+    <property name="dialog" value="[{&quot;text&quot;: &quot;The Court of Debts\nVeyra calls the seal a debt owed by the living to the dead. Her sentries collect their stakes through ordinary ante; there is no bargain that replaces victory.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}]" />
    </properties>
   </object>
  </objectgroup>

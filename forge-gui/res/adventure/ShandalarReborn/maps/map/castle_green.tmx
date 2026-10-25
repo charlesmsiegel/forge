@@ -63,7 +63,7 @@
     <property name="type" value="dialog" />
     <property name="hidden" value="false" />
     <property name="campaignLore" value="guardian-green" />
-    <property name="dialog" value="{&quot;text&quot;: &quot;The Rootbound Hold\nThalen remembers when these roots reached beyond Shandalar. The green bond protects the living world, but protection has become confinement.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}" />
+    <property name="dialog" value="[{&quot;text&quot;: &quot;The Rootbound Hold\nThalen remembers when these roots reached beyond Shandalar. The green bond protects the living world, but protection has become confinement.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}]" />
    </properties>
   </object>
  </objectgroup>

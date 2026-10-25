@@ -107,7 +107,7 @@
     <property name="type" value="dialog" />
     <property name="hidden" value="false" />
     <property name="campaignLore" value="fifth-dawn" />
-    <property name="dialog" value="{&quot;text&quot;: &quot;Fifth Dawn: The Sunburst Temple\nFive colors of mana meet beneath the new dawn. The convergence marks the end of the Mirrodin block expedition and the beginning of repeatable mastery.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}" />
+    <property name="dialog" value="[{&quot;text&quot;: &quot;Fifth Dawn: The Sunburst Temple\nFive colors of mana meet beneath the new dawn. The convergence marks the end of the Mirrodin block expedition and the beginning of repeatable mastery.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}]" />
    </properties>
   </object>
  </objectgroup>

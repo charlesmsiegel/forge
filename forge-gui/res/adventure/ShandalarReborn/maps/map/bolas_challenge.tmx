@@ -63,7 +63,7 @@
     <property name="type" value="dialog" />
     <property name="hidden" value="false" />
     <property name="campaignLore" value="bolas-challenge" />
-    <property name="dialog" value="{&quot;text&quot;: &quot;The Court of a Thousand Bolases\nEvery monument celebrates the same dragon. His servants insist this is architectural consistency. Bolas permits an audience long before he considers you worthy of a challenge.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}" />
+    <property name="dialog" value="[{&quot;text&quot;: &quot;The Court of a Thousand Bolases\nEvery monument celebrates the same dragon. His servants insist this is architectural consistency. Bolas permits an audience long before he considers you worthy of a challenge.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}]" />
    </properties>
   </object>
  </objectgroup>

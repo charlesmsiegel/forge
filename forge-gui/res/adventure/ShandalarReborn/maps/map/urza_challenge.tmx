@@ -65,7 +65,7 @@
     <property name="type" value="dialog" />
     <property name="hidden" value="false" />
     <property name="campaignLore" value="urza-challenge" />
-    <property name="dialog" value="{&quot;text&quot;: &quot;The Academy Workshop\nThe Academy turns mana into machinery and machinery into possibility. Explore the workshop before seeking an audience; Urza judges accomplishments rather than promises.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}" />
+    <property name="dialog" value="[{&quot;text&quot;: &quot;The Academy Workshop\nThe Academy turns mana into machinery and machinery into possibility. Explore the workshop before seeking an audience; Urza judges accomplishments rather than promises.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}]" />
    </properties>
   </object>
  </objectgroup>

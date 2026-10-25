@@ -66,7 +66,7 @@
     <property name="type" value="dialog" />
     <property name="hidden" value="false" />
     <property name="campaignLore" value="guardian-blue" />
-    <property name="dialog" value="{&quot;text&quot;: &quot;The Tidal Archive\nIlyon has catalogued every failed attempt to cross the seal. The archive preserves their lessons, and its guardian demands more than a confident theory.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}" />
+    <property name="dialog" value="[{&quot;text&quot;: &quot;The Tidal Archive\nIlyon has catalogued every failed attempt to cross the seal. The archive preserves their lessons, and its guardian demands more than a confident theory.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}]" />
    </properties>
   </object>
  </objectgroup>

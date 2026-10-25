@@ -69,7 +69,7 @@
     <property name="type" value="dialog" />
     <property name="hidden" value="false" />
     <property name="campaignLore" value="seal" />
-    <property name="dialog" value="{&quot;text&quot;: &quot;The Veiled Sanctum\nFive bonds converge here. Their guardians can name a champion, but only defeating the Veiled Warden can break the seal and make that champion a planeswalker.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}" />
+    <property name="dialog" value="[{&quot;text&quot;: &quot;The Veiled Sanctum\nFive bonds converge here. Their guardians can name a champion, but only defeating the Veiled Warden can break the seal and make that champion a planeswalker.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}]" />
    </properties>
   </object>
  </objectgroup>

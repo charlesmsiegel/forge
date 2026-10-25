@@ -103,7 +103,7 @@
     <property name="type" value="dialog" />
     <property name="hidden" value="false" />
     <property name="campaignLore" value="darksteel" />
-    <property name="dialog" value="{&quot;text&quot;: &quot;Darksteel: The Modular Vault\nThe vault gathers fragments into greater machines. Its modular sovereign guards the next checkpoint; retreat preserves the path already earned.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}" />
+    <property name="dialog" value="[{&quot;text&quot;: &quot;Darksteel: The Modular Vault\nThe vault gathers fragments into greater machines. Its modular sovereign guards the next checkpoint; retreat preserves the path already earned.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}]" />
    </properties>
   </object>
  </objectgroup>

@@ -70,7 +70,7 @@
     <property name="type" value="dialog" />
     <property name="hidden" value="false" />
     <property name="campaignLore" value="urza-conquest" />
-    <property name="dialog" value="{&quot;text&quot;: &quot;Urza Unbound: The Inner Study\nBeyond the workshop is a study unconstrained by one historical era. Its artifacts are tools, not favors from the rules of Magic. A true conquest here will be remembered.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}" />
+    <property name="dialog" value="[{&quot;text&quot;: &quot;Urza Unbound: The Inner Study\nBeyond the workshop is a study unconstrained by one historical era. Its artifacts are tools, not favors from the rules of Magic. A true conquest here will be remembered.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}]" />
    </properties>
   </object>
  </objectgroup>

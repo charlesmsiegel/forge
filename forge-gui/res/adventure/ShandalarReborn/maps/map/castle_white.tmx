@@ -65,7 +65,7 @@
     <property name="type" value="dialog" />
     <property name="hidden" value="false" />
     <property name="campaignLore" value="guardian-white" />
-    <property name="dialog" value="{&quot;text&quot;: &quot;The Ivory Bastion\nThese halls shelter the people who cannot defend themselves. Seren will not surrender the white bond until you prove that opening the plane is worth the risk.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}" />
+    <property name="dialog" value="[{&quot;text&quot;: &quot;The Ivory Bastion\nThese halls shelter the people who cannot defend themselves. Seren will not surrender the white bond until you prove that opening the plane is worth the risk.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}]" />
    </properties>
   </object>
  </objectgroup>

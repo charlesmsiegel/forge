@@ -98,7 +98,7 @@
     <property name="type" value="dialog" />
     <property name="hidden" value="false" />
     <property name="campaignLore" value="mirrodin" />
-    <property name="dialog" value="{&quot;text&quot;: &quot;Mirrodin: The Foundry Roads\nMyr and scavengers travel these foundry roads. Follow their artifacts toward Lumengrid, where the archmage guards the passage into Darksteel.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}" />
+    <property name="dialog" value="[{&quot;text&quot;: &quot;Mirrodin: The Foundry Roads\nMyr and scavengers travel these foundry roads. Follow their artifacts toward Lumengrid, where the archmage guards the passage into Darksteel.&quot;, &quot;options&quot;: [{&quot;name&quot;: &quot;Leave&quot;}]}]" />
    </properties>
   </object>
  </objectgroup>
