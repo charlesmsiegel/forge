@@ -62,6 +62,11 @@
     "id": "bolas-challenge",
     "map": "maps/map/bolas_challenge.tmx",
     "source": "djinnpalace/djinnpalace_1.tmx",
+    "actorPositions": {
+      "900": [224, 32],
+      "901": [288, 80],
+      "1900": [128, 80]
+    },
     "title": "The Court of a Thousand Bolases",
     "description": "Every monument celebrates the same dragon. His servants insist this is architectural consistency. Bolas permits an audience long before he considers you worthy of a challenge."
   },

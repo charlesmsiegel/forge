@@ -38,6 +38,16 @@ public class HistoricalHeroRouteTest {
         assertActorsHaveRoutes("urza_conquest");
     }
 
+    @Test
+    public void bolasCourtActorsHaveRoutesWithHeroClearance() throws Exception {
+        assertActorsHaveRoutes("bolas_challenge");
+    }
+
+    @Test
+    public void bolasThroneActorsHaveRoutesWithHeroClearance() throws Exception {
+        assertActorsHaveRoutes("bolas_conquest");
+    }
+
     private static void assertActorsHaveRoutes(String mapName) throws Exception {
         File file = new File(AdventureTestBase.PLANE_DIR + "maps/map/" + mapName + ".tmx");
         Element root = xml(file);

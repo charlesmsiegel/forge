@@ -28,7 +28,7 @@
  <properties>
   <property name="persistentLife" type="bool" value="true" />
   <property name="respawnEnemies" type="bool" value="true" />
-  <property name="campaignLayoutRevision" value="authored-v1:9ae3681cf65978c9" />
+  <property name="campaignLayoutRevision" value="authored-v1:53da07055b81189c" />
  </properties>
  <objectgroup id="900" name="Campaign places">
   <object id="38" template="../../../common/maps/obj/entry_up.tx" x="208" y="272">
@@ -36,7 +36,7 @@
     <property name="teleport" value="" />
    </properties>
   </object>
-  <object id="900" template="../../../common/maps/obj/enemy.tx" x="0" y="16" type="enemy">
+  <object id="900" template="../../../common/maps/obj/enemy.tx" x="224" y="32" type="enemy">
    <properties>
     <property name="enemy" value="Master Black Wizard" />
     <property name="storyEncounter" value="bolas-challenge" />
@@ -44,7 +44,7 @@
     <property name="speed" value="0" />
    </properties>
   </object>
-  <object id="901" template="../../../common/maps/obj/enemy.tx" x="400" y="32" type="enemy">
+  <object id="901" template="../../../common/maps/obj/enemy.tx" x="288" y="80" type="enemy">
    <properties>
     <property name="enemy" value="Adept Black Wizard" />
     <property name="threatRange" value="0" />
@@ -58,7 +58,7 @@
     <property name="speed" value="10" />
    </properties>
   </object>
-  <object id="1900" template="../../../common/maps/obj/dialog.tx" type="dialog" x="64" y="192">
+  <object id="1900" template="../../../common/maps/obj/dialog.tx" type="dialog" x="128" y="80">
    <properties>
     <property name="type" value="dialog" />
     <property name="hidden" value="false" />
