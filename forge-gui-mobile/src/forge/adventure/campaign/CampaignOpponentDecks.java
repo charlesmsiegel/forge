@@ -9,7 +9,6 @@ import forge.adventure.util.Current;
 import forge.deck.Deck;
 import forge.gui.FThreads;
 import forge.item.PaperCard;
-import forge.screens.LoadingOverlay;
 import java.util.*;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -32,9 +31,6 @@ public final class CampaignOpponentDecks {
         var scene = Forge.getCurrentScene();
         String rivalId = enemy.campaignRivalId;
         boolean frozen = Forge.advFreezePlayerControls;
-        LoadingOverlay loader = new LoadingOverlay("Preparing opponent...", true) {
-            @Override public boolean keyDown(int keyCode) { return true; }
-        };
         preparation.start(() -> {
                 config.validateBalance();
                 boolean genetic = forge.adventure.util.Config.instance().getConfigData().enableGeneticAI
@@ -45,8 +41,13 @@ public final class CampaignOpponentDecks {
             () -> Forge.getCurrentScene() == scene && CampaignState.instance() == state
                     && CampaignConfig.instance() == config && state.universeFor(config) == universe
                     && enemy.getStage() == stage && Objects.equals(enemy.campaignRivalId, rivalId),
-            () -> { Forge.advFreezePlayerControls = true; stage.stop(); loader.show(); },
-            () -> { loader.hide(); Forge.advFreezePlayerControls = frozen; },
+            () -> {
+                Forge.advFreezePlayerControls = true;
+                stage.stop();
+                // Adventure renders its scene/HUD, not Forge's FOverlay stack.
+                stage.showOptionsDialog("Preparing opponent...", List.of(), List.of());
+            },
+            () -> { stage.hideDialog(); Forge.advFreezePlayerControls = frozen; },
             deck -> { enemy.campaignEncounter().deck(() -> deck); ready.run(); }, error -> {
             enemy.campaignEncounter().clear();
             enemy.freezeMovement();
