@@ -104,6 +104,10 @@ public final class CampaignStory {
         }
         if (!missing.isEmpty()) candidates.addAll(pool.get());
         final int availableMana = manaColors;
+        // Attacking slots have a strictly smaller candidate set than flexible spells.
+        // Reserve their capacity first; stable sorting preserves authored preferences
+        // within each group and leaves already-retained authored cards untouched.
+        missing.sort(Comparator.comparingInt(card -> attackingThreat(card) ? 0 : 1));
         // Missing lands remain mana slots. Missing spells remain castable spells, preferring
         // their authored role; a tiny universe may change the archetype, never its legality.
         for (PaperCard source : missing) {

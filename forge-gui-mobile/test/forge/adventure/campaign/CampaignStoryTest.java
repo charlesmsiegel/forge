@@ -132,6 +132,27 @@ public class CampaignStoryTest extends AdventureTestBase {
         }
     }
 
+    @Test public void scarceAttackersAreReservedForConstrainedStorySlots() {
+        CampaignConfig config = config(); config.universe.allowedEditions = new String[]{"M10"};
+        List<String> spells = List.of("Divination", "Ice Cage", "Mind Spring", "Sleep", "Telepathy",
+                "Ponder", "Merfolk Looter", "Sage Owl", "Zephyr Sprite");
+        CardUniverse available = universe(config);
+        config.cards.bannedCards = available.legalNames().stream().filter(name -> {
+            var rules = card(name).getRules();
+            return !rules.getType().isBasicLand() && rules.canCastWithAvailable((byte) 2)
+                    && !spells.contains(name);
+        }).toArray(String[]::new);
+        CardUniverse narrow = universe(config);
+        // Nine supported M10 spells at four copies plus 24 Islands form a legal deck.
+        // Flexible replacements must not consume the three attackers' twelve copies first.
+        for (String name : spells) assertTrue(narrow.allowsPrinting(card(name, "M10")), name);
+        Deck deck = CampaignStory.deck(config, "guardian-blue", narrow);
+        assertEquals(deck.getMain().countAll(), 60);
+        assertEquals(deck.getMain().countByName("Island"), 24);
+        for (String name : spells) assertEquals(deck.getMain().countByName(name), 4, name);
+        for (var printing : deck.getMain()) assertTrue(narrow.allowsPrinting(printing.getKey()));
+    }
+
     @Test public void aUniverseWithoutSpellsRejectsTheEncounterInsteadOfCreatingAnAllLandBoss() {
         CampaignConfig config = config(); config.universe.allowedEditions = new String[]{"M10"};
         CardUniverse available = universe(config);
