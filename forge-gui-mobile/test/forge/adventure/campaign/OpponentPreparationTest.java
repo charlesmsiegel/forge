@@ -54,6 +54,27 @@ public class OpponentPreparationTest {
     }
 
     @Test
+    public void coldSelectionDependencyLoadsBeforeAnyTemplateRoll() {
+        Harness h = new Harness();
+        h.preparation.start(() -> {
+            h.needsPool(null);
+            h.rolls.incrementAndGet();
+            return new Deck("selected");
+        }, Function.identity(), () -> h.current,
+                () -> h.events.add("show"), () -> h.events.add("hide"),
+                deck -> { h.selected = deck; h.events.add("ready"); },
+                error -> h.events.add("failed"));
+        assertEquals(h.events, List.of("show"));
+        assertEquals(h.rolls.get(), 0);
+        h.worker.remove().run();
+        assertEquals(h.rolls.get(), 0, "selection must remain on UI");
+        h.ui.remove().run();
+        assertEquals(h.rolls.get(), 1);
+        assertEquals(h.events, List.of("show", "hide", "ready"));
+        assertNotNull(h.selected);
+    }
+
+    @Test
     public void readyDeckDoesNotStartWorkerOrShowLoading() {
         Harness h = new Harness();
         h.start(Function.identity());

@@ -35,6 +35,10 @@ final class OpponentPreparation {
         Deck template;
         try {
             template = select.get();
+        } catch (PoolRequired pool) {
+            waitForPool(pool, current, show, hide,
+                    () -> start(select, build, current, show, hide, ready, failed), failed);
+            return;
         } catch (Throwable error) {
             failed.accept(error);
             return;
@@ -43,34 +47,41 @@ final class OpponentPreparation {
         try {
             prepared = build.apply(template);
         } catch (PoolRequired pool) {
-            pending = true;
-            try {
-                show.run();
-                worker.accept(() -> {
-                    Throwable failure = null;
-                    try { pool.load.run(); } catch (Throwable error) { failure = error; }
-                    final Throwable result = failure;
-                    ui.accept(() -> {
-                        pending = false;
-                        hide.run(); // restore input before ready starts its own duel transition
-                        if (!current.getAsBoolean()) return;
-                        if (result != null) { failed.accept(result); return; }
-                        Deck resumed;
-                        try { resumed = build.apply(template); }
-                        catch (Throwable error) { failed.accept(error); return; }
-                        ready.accept(resumed);
-                    });
-                });
-            } catch (Throwable error) {
-                pending = false;
-                hide.run();
-                failed.accept(error);
-            }
+            waitForPool(pool, current, show, hide, () -> {
+                Deck resumed;
+                try { resumed = build.apply(template); }
+                catch (Throwable error) { failed.accept(error); return; }
+                ready.accept(resumed);
+            }, failed);
             return;
         } catch (Throwable error) {
             failed.accept(error);
             return;
         }
         ready.accept(prepared);
+    }
+
+    private void waitForPool(PoolRequired pool, BooleanSupplier current, Runnable show,
+                             Runnable hide, Runnable resume, Consumer<Throwable> failed) {
+        pending = true;
+        try {
+            show.run();
+            worker.accept(() -> {
+                Throwable failure = null;
+                try { pool.load.run(); } catch (Throwable error) { failure = error; }
+                final Throwable result = failure;
+                ui.accept(() -> {
+                    pending = false;
+                    hide.run(); // restore input before resuming selection or its duel transition
+                    if (!current.getAsBoolean()) return;
+                    if (result != null) { failed.accept(result); return; }
+                    resume.run();
+                });
+            });
+        } catch (Throwable error) {
+            pending = false;
+            hide.run();
+            failed.accept(error);
+        }
     }
 }

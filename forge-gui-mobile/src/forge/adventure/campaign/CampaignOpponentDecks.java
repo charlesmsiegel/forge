@@ -31,13 +31,13 @@ public final class CampaignOpponentDecks {
         var scene = Forge.getCurrentScene();
         String rivalId = enemy.campaignRivalId;
         boolean frozen = Forge.advFreezePlayerControls;
-        preparation.start(() -> {
+        preparation.start(() -> prepareTemplate(universe, () -> {
                 config.validateBalance();
                 boolean genetic = forge.adventure.util.Config.instance().getConfigData().enableGeneticAI
                         && (Current.player().isUsingCustomDeck() || Current.player().isHardorInsaneDifficulty());
                 return enemy.getData().copyPlayerDeck ? Current.player().getSelectedDeck()
                         : enemy.getData().generateDeck(Current.player().isFantasyMode(), genetic);
-            }, template -> generate(enemy, () -> template, CampaignOpponentDecks::readyPool),
+            }), template -> generate(enemy, () -> template, CampaignOpponentDecks::readyPool),
             () -> Forge.getCurrentScene() == scene && CampaignState.instance() == state
                     && CampaignConfig.instance() == config && state.universeFor(config) == universe
                     && enemy.getStage() == stage && Objects.equals(enemy.campaignRivalId, rivalId),
@@ -57,6 +57,14 @@ public final class CampaignOpponentDecks {
             stage.showOptionsDialog("[RED]Opponent unavailable.[WHITE]\n" + error.getMessage(),
                     List.of("Back"), List.of(() -> { }));
         });
+    }
+
+    static Deck prepareTemplate(CardUniverse universe, Supplier<Deck> select) {
+        // JSON templates use RewardData, which otherwise resolves the entire universe
+        // synchronously. Warm the same read-only pool before any random selection or
+        // campaign mutation; retrying this boundary cannot reroll a chosen template.
+        if (universe != null) readyPool(universe);
+        return select.get();
     }
 
     public static Deck generate(EnemySprite enemy, Supplier<Deck> selectTemplate) {
