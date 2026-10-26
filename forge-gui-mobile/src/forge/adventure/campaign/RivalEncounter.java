@@ -24,7 +24,10 @@ public final class RivalEncounter {
     }
 
     public static void start(MapStage stage, EnemySprite mob) {
-        if (!CampaignOpponentDecks.prepare(stage, mob)) return;
+        CampaignOpponentDecks.prepare(stage, mob, () -> showPrepared(stage, mob), () -> { });
+    }
+
+    private static void showPrepared(MapStage stage, EnemySprite mob) {
         Rival rival = CampaignState.instance().rivals().byId(mob.campaignRivalId);
         if (rival == null) {
             stage.beginDuel(mob);

@@ -64,6 +64,11 @@ public final class CampaignStory {
                 .sorted().findFirst().orElse(null);
     }
     public static Deck deck(CampaignConfig config, String id, CardUniverse universe) {
+        return deck(config, id, universe, () -> CampaignOpponentDecks.pool(universe));
+    }
+
+    static Deck deck(CampaignConfig config, String id, CardUniverse universe,
+                     java.util.function.Supplier<List<PaperCard>> pool) {
         var entry = encounter(config, id);
         Deck deck = new Deck(entry.name);
         List<PaperCard> missing = new ArrayList<>();
@@ -97,7 +102,7 @@ public final class CampaignStory {
             PaperCard card = printing(name, universe);
             if (card != null && !card.getRules().getType().isLand()) candidates.add(card);
         }
-        if (!missing.isEmpty()) candidates.addAll(CampaignOpponentDecks.pool(universe));
+        if (!missing.isEmpty()) candidates.addAll(pool.get());
         final int availableMana = manaColors;
         // Missing lands remain mana slots. Missing spells remain castable spells, preferring
         // their authored role; a tiny universe may change the archetype, never its legality.

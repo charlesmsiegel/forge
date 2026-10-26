@@ -19,12 +19,18 @@ public final class CampaignLandmarks {
     }
     /** The named encounter actually plays its selected card; shared templates stay untouched. */
     public static Deck encounterDeck(Deck source, SeededLegends.Entry entry, CardUniverse universe) {
+        return encounterDeck(source, entry, universe, () -> CampaignOpponentDecks.pool(universe));
+    }
+
+    static Deck encounterDeck(Deck source, SeededLegends.Entry entry, CardUniverse universe,
+                              java.util.function.Supplier<java.util.List<PaperCard>> available) {
         if (source == null || entry == null || universe == null) throw new IllegalArgumentException("Missing legendary encounter deck or universe");
         if (!universe.allowsBespokePrinting(entry.card()) || entry.card().getRules().isUnsupported())
             throw new IllegalArgumentException("Selected landmark card is unavailable in this campaign");
-        Deck deck = EnemyDeckPolicy.adapt(source, universe, CampaignOpponentDecks.pool(universe), entry.candidateId().hashCode(), 0);
+        java.util.List<PaperCard> pool = available.get();
+        Deck deck = EnemyDeckPolicy.adapt(source, universe, pool, entry.candidateId().hashCode(), 0);
         if (deck.getMain().count(entry.card()) > 0) {
-            supplyMana(deck, universe);
+            supplyMana(deck, pool);
             return deck;
         }
         PaperCard remove = null;
@@ -36,19 +42,19 @@ public final class CampaignLandmarks {
         }
         if (remove != null) deck.getMain().remove(remove, 1);
         deck.getMain().add(entry.card());
-        supplyMana(deck, universe);
+        supplyMana(deck, pool);
         return deck;
     }
 
     /** Keep the existing mana base unless a spell color lacks basic sources; never mint extra slots. */
-    private static void supplyMana(Deck deck, CardUniverse universe) {
+    private static void supplyMana(Deck deck, java.util.List<PaperCard> pool) {
         String[] names = {"Plains", "Island", "Swamp", "Mountain", "Forest"};
         int colors = 0;
         for (PaperCard card : deck.getMain().toFlatList()) colors |= card.getRules().getManaCost().getColorProfile();
         for (int i = 0; i < names.length; i++) {
             if ((colors & (1 << i)) == 0 || deck.getMain().countByName(names[i]) >= 6) continue;
             final String name = names[i];
-            PaperCard basic = CampaignOpponentDecks.pool(universe).stream().filter(card -> card.getName().equals(name))
+            PaperCard basic = pool.stream().filter(card -> card.getName().equals(name))
                     .sorted().findFirst().orElseThrow(() -> new IllegalArgumentException("Landmark needs legal " + name + " mana sources"));
             while (deck.getMain().countByName(name) < 6) {
                 PaperCard donor = null;

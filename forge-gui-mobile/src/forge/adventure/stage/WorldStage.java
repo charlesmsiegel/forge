@@ -123,35 +123,8 @@ public class WorldStage extends GameStage implements SaveFileContent {
                         removeEnemy(mob);
                         break;
                     }
-                    if (!forge.adventure.campaign.CampaignOpponentDecks.prepare(this, mob)) {
-                        removeEnemy(mob); // No stake or reward; avoid trapping movement in a failed encounter.
-                        break;
-                    }
-                    collided = true;
-                    player.setAnimation(CharacterSprite.AnimationTypes.Attack);
-                    player.playEffect(Paths.EFFECT_SPARKS, 0.5f);
-                    mob.setAnimation(CharacterSprite.AnimationTypes.Attack);
-                    SoundSystem.instance.play(SoundEffectType.Block, false);
-                    HapticEngine.vibrate(FPref.UI_VIBRATE_ON_ENEMY_ENCOUNTER, mob.getData().boss ? 400 : 200);
-                    Forge.advFreezePlayerControls = true;
-                    player.clearCollisionHeight();
-                    float attackDuration = Math.max(
-                            player.getActionAnimationDuration(CharacterSprite.AnimationTypes.Attack, 0.8f),
-                            mob.getActionAnimationDuration(CharacterSprite.AnimationTypes.Attack, 0.8f));
-                    startPause(attackDuration, () -> {
-                        Forge.setCursor(null, Forge.magnifyToggle ? "1" : "2");
-                        SoundSystem.instance.play(SoundEffectType.ManaBurn, false);
-                        DuelScene duelScene = DuelScene.instance();
-                        FThreads.invokeInEdtNowOrLater(() -> {
-                            Forge.setTransitionScreen(new TransitionScreen(() -> {
-                                collided = false;
-                                duelScene.initDuels(player, mob);
-                                Forge.switchScene(duelScene);
-                            }, ScreenUtil.getInstance().takeScreenshot(), true, false, false, false, "", Current.player().avatar(), mob.getAtlasPath(), Current.player().getName(), mob.getName()));
-                            currentMob = mob;
-                            WorldSave.getCurrentSave().autoSave();
-                        });
-                    });
+                    forge.adventure.campaign.CampaignOpponentDecks.prepare(this, mob,
+                            () -> beginPreparedDuel(mob), () -> removeEnemy(mob));
                     break;
                 }
             }
@@ -161,6 +134,34 @@ public class WorldStage extends GameStage implements SaveFileContent {
             }
         }
         collided = false;
+    }
+
+    private void beginPreparedDuel(EnemySprite mob) {
+        collided = true;
+        player.setAnimation(CharacterSprite.AnimationTypes.Attack);
+        player.playEffect(Paths.EFFECT_SPARKS, 0.5f);
+        mob.setAnimation(CharacterSprite.AnimationTypes.Attack);
+        SoundSystem.instance.play(SoundEffectType.Block, false);
+        HapticEngine.vibrate(FPref.UI_VIBRATE_ON_ENEMY_ENCOUNTER, mob.getData().boss ? 400 : 200);
+        Forge.advFreezePlayerControls = true;
+        player.clearCollisionHeight();
+        float attackDuration = Math.max(
+                player.getActionAnimationDuration(CharacterSprite.AnimationTypes.Attack, 0.8f),
+                mob.getActionAnimationDuration(CharacterSprite.AnimationTypes.Attack, 0.8f));
+        startPause(attackDuration, () -> {
+            Forge.setCursor(null, Forge.magnifyToggle ? "1" : "2");
+            SoundSystem.instance.play(SoundEffectType.ManaBurn, false);
+            DuelScene duelScene = DuelScene.instance();
+            FThreads.invokeInEdtNowOrLater(() -> {
+                Forge.setTransitionScreen(new TransitionScreen(() -> {
+                    collided = false;
+                    duelScene.initDuels(player, mob);
+                    Forge.switchScene(duelScene);
+                }, ScreenUtil.getInstance().takeScreenshot(), true, false, false, false, "", Current.player().avatar(), mob.getAtlasPath(), Current.player().getName(), mob.getName()));
+                currentMob = mob;
+                WorldSave.getCurrentSave().autoSave();
+            });
+        });
     }
 
     private void removeEnemy(EnemySprite currentMob) {

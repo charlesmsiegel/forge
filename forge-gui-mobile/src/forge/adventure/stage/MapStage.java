@@ -1443,7 +1443,10 @@ public class MapStage extends GameStage {
             currentMob = null;
             return;
         }
-        if (!forge.adventure.campaign.CampaignOpponentDecks.prepare(this, mob)) return;
+        forge.adventure.campaign.CampaignOpponentDecks.prepare(this, mob, () -> beginPreparedDuel(mob), () -> { });
+    }
+
+    private void beginPreparedDuel(EnemySprite mob) {
         mob.clearCollisionHeight();
         currentMob = mob;
         player.setAnimation(CharacterSprite.AnimationTypes.Attack);
