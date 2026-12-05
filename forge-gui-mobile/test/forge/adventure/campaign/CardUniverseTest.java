@@ -20,6 +20,40 @@ public class CardUniverseTest extends AdventureTestBase {
         data.restrictedCards = new String[]{"Sol Ring"};
         return data;
     }
+    @Test public void customSelectionIsCopiedAndFrozen() {
+        CampaignConfig source = config();
+        CampaignSetup.UniverseSelection selection = new CampaignSetup.UniverseSelection();
+        selection.editions = new String[]{"LEA", "LTR"};
+        CampaignConfig custom = CampaignSetup.withSelection(source, null, selection);
+        CardUniverse captured = CardUniverse.capture(custom, plane());
+        selection.editions[0] = "TMP";
+        assertEquals(source.universe.allowedEditions[0], "TMP");
+        assertEquals(custom.universe.allowedEditions[0], "LEA");
+        CardUniverse loaded = new CardUniverse();
+        loaded.load(captured.save());
+        assertEquals(loaded.editionCodes(), java.util.Set.of("LEA", "LTR"));
+        assertTrue(loaded.isLegal(card("Lightning Bolt", "LEA")));
+        assertFalse(loaded.allowsEdition("TMP"));
+    }
+
+    @Test public void customAnteToggleExplicitlyBansAnteEvenWithoutFormat() {
+        CampaignConfig source = config();
+        CampaignSetup.UniverseSelection selection = new CampaignSetup.UniverseSelection();
+        selection.editions = new String[]{"LEA"};
+        selection.restoreAnteCards = false;
+        CardUniverse banned = CardUniverse.capture(CampaignSetup.withSelection(source, null, selection), plane());
+        assertFalse(banned.isLegal(card("Contract from Below", "LEA")));
+        assertEquals(source.cards.bannedCards.length, 0);
+        selection.restoreAnteCards = true;
+        CardUniverse allowed = CardUniverse.capture(CampaignSetup.withSelection(source, null, selection), plane());
+        assertTrue(allowed.isLegal(card("Contract from Below", "LEA")));
+    }
+
+    @Test public void emptyCustomSelectionCannotBecomeAllMagic() {
+        CampaignSetup.UniverseSelection selection = new CampaignSetup.UniverseSelection();
+        assertThrows(IllegalArgumentException.class, () -> CampaignSetup.withSelection(config(), null, selection));
+    }
+
     @Test public void snapshotDoesNotFollowMutablePresetOrConfig() {
         CampaignConfig config = config();
         GameFormat preset = new GameFormat("Example", List.of("TMP"), List.of("Counterspell"));

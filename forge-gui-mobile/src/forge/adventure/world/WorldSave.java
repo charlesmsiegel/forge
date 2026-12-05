@@ -174,10 +174,14 @@ public class WorldSave {
     }
 
     public static WorldSave generateNewWorld(String name, boolean male, int race, int avatarIndex, ColorSet startingColorIdentity, DifficultyData diff, AdventureModes mode, int customDeckIndex, CardEdition starterEdition, long seed, String campaignPreset) {
+        return generateNewWorld(name, male, race, avatarIndex, startingColorIdentity, diff, mode, customDeckIndex, starterEdition, seed, campaignPreset, null);
+    }
+
+    public static WorldSave generateNewWorld(String name, boolean male, int race, int avatarIndex, ColorSet startingColorIdentity, DifficultyData diff, AdventureModes mode, int customDeckIndex, CardEdition starterEdition, long seed, String campaignPreset, forge.adventure.campaign.CampaignSetup.UniverseSelection selection) {
         Forge.getLocalizer().loadAdventureBundle(Config.instance().getPlanePath(Config.instance().getSettingData().plane) + "languages/");
         CampaignState previousCampaign = CampaignState.instance();
         CampaignState.setInstance(new CampaignState());
-        CampaignConfig campaign = forge.adventure.campaign.CampaignSetup.withPreset(CampaignConfig.instance(), campaignPreset);
+        CampaignConfig campaign = forge.adventure.campaign.CampaignSetup.withSelection(CampaignConfig.instance(), campaignPreset, selection);
         Deck starterDeck;
         try {
             if (campaign.isActive()) campaign.validateBalance();
