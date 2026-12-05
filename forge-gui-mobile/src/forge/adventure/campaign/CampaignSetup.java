@@ -30,6 +30,11 @@ public final class CampaignSetup {
         copy.universe.allowedEditions = selection.editions.clone();
         copy.universe.restoreAnteCards = selection.restoreAnteCards;
         copy.universe.includeUnreleased = selection.includeUnreleased;
+        if (!selection.restoreAnteCards) {
+            Set<String> banned = new TreeSet<>(Arrays.asList(copy.cards.bannedCards));
+            banned.addAll(CardUniverse.ANTE);
+            copy.cards.bannedCards = banned.toArray(new String[0]);
+        }
         return copy;
     }
 

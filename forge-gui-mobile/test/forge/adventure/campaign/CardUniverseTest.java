@@ -36,6 +36,19 @@ public class CardUniverseTest extends AdventureTestBase {
         assertFalse(loaded.allowsEdition("TMP"));
     }
 
+    @Test public void customAnteToggleExplicitlyBansAnteEvenWithoutFormat() {
+        CampaignConfig source = config();
+        CampaignSetup.UniverseSelection selection = new CampaignSetup.UniverseSelection();
+        selection.editions = new String[]{"LEA"};
+        selection.restoreAnteCards = false;
+        CardUniverse banned = CardUniverse.capture(CampaignSetup.withSelection(source, null, selection), plane());
+        assertFalse(banned.isLegal(card("Contract from Below", "LEA")));
+        assertEquals(source.cards.bannedCards.length, 0);
+        selection.restoreAnteCards = true;
+        CardUniverse allowed = CardUniverse.capture(CampaignSetup.withSelection(source, null, selection), plane());
+        assertTrue(allowed.isLegal(card("Contract from Below", "LEA")));
+    }
+
     @Test public void emptyCustomSelectionCannotBecomeAllMagic() {
         CampaignSetup.UniverseSelection selection = new CampaignSetup.UniverseSelection();
         assertThrows(IllegalArgumentException.class, () -> CampaignSetup.withSelection(config(), null, selection));

@@ -77,6 +77,9 @@ public class ExpeditionGateActor extends PortalActor {
                 unavailable(stage, "Return to Shandalar before choosing a new expedition route.");
                 return;
             }
+            // Reject an unavailable realm before offering choices or touching its checkpoint.
+            for (HistoricalRealm.Chapter chapter : realm.chapters)
+                for (String edition : chapter.editions) campaign.requireCampaignEdition(edition);
             RealmProgress progress = campaign.realmProgress(region);
             String checkpoint = realm.chapter(progress.checkpoint(realm)).name;
             List<String> labels = new ArrayList<>();

@@ -43,9 +43,11 @@ public final class CampaignUniverseDialog extends Dialog {
     private final TextraLabel status = Controls.newTextraLabel("");
     private final TextraLabel summary = Controls.newTextraLabel("");
     private final TextField search = Controls.newTextField("");
-    private final CheckBox ante = Controls.newCheckBox("Restore format-banned ante cards");
+    private final CheckBox ante = Controls.newCheckBox("Allow historical ante cards");
     private final CheckBox unreleased = Controls.newCheckBox("Include unreleased editions");
-    private final float width = Forge.isLandscapeMode() ? 320 : 230;
+    private final boolean landscape = Forge.isLandscapeMode();
+    private final float width = landscape ? 408 : 230;
+    private final int columns = landscape ? 4 : 2;
     private String preset;
     private final Consumer<CampaignSetup.UniverseSelection> apply;
 
@@ -66,26 +68,29 @@ public final class CampaignUniverseDialog extends Dialog {
 
         Table content = getContentTable();
         content.defaults().pad(1);
-        content.add(summary).width(width).colspan(2).left().row();
+        content.add(summary).width(width).colspan(columns).left().row();
         search.setMessageText("Filter name, code, year, type, block");
-        content.add(search).width(width).height(20).colspan(2).row();
+        content.add(search).width(width).height(20).colspan(columns).row();
         search.addListener(new ChangeListener() {
             @Override public void changed(ChangeEvent event, Actor actor) { refresh(); }
         });
-        content.add(Controls.newTextButton("Select matches", () -> changeMatches(true))).width(width / 2 - 2).height(20);
-        content.add(Controls.newTextButton("Clear matches", () -> changeMatches(false))).width(width / 2 - 2).height(20).row();
-        content.add(Controls.newTextButton("Select all", () -> selectAll(e -> true))).fillX().height(20);
-        content.add(Controls.newTextButton("Clear all", () -> { selected.clear(); refresh(); })).fillX().height(20).row();
-        content.add(Controls.newTextButton("UB only", () -> selectAll(CampaignUniverseDialog::isDedicatedCrossover))).fillX().height(20);
-        content.add(Controls.newTextButton("Remove UB sets", () -> {
+        addAction(content, "Select matches", () -> changeMatches(true), 1);
+        addAction(content, "Clear matches", () -> changeMatches(false), 2);
+        addAction(content, "Select all", () -> selectAll(e -> true), 3);
+        addAction(content, "Clear all", () -> { selected.clear(); refresh(); }, 4);
+        addAction(content, "UB only", () -> selectAll(CampaignUniverseDialog::isDedicatedCrossover), 1);
+        addAction(content, "Remove UB sets", () -> {
             editions.stream().filter(CampaignUniverseDialog::isDedicatedCrossover).forEach(e -> selected.remove(e.getCode()));
             refresh();
-        })).fillX().height(20).row();
+        }, 2);
+        addAction(content, "Magic sets", () -> selectAll(e -> !isDedicatedCrossover(e)), 3);
+        addAction(content, "1993–94", () -> selectAll(e -> e.getDate().toInstant().atZone(ZoneId.systemDefault()).getYear() <= 1994), 4);
         ScrollPane scroll = new ScrollPane(rows, Controls.getSkin());
         scroll.setFadeScrollBars(false);
         scroll.setScrollingDisabled(true, false);
-        content.add(scroll).width(width).height(Forge.isLandscapeMode() ? 72 : 140).colspan(2).row();
-        content.add(ante).colspan(2).left().row();
+        content.add(scroll).width(width).height(landscape ? 90 : 130).colspan(columns).row();
+        content.add(ante).colspan(2).left();
+        if (!landscape) content.row();
         content.add(unreleased).colspan(2).left().row();
         unreleased.addListener(new ChangeListener() {
             @Override public void changed(ChangeEvent event, Actor actor) {
@@ -94,15 +99,19 @@ public final class CampaignUniverseDialog extends Dialog {
                 refresh();
             }
         });
-        content.add(Controls.newTextButton("Copy selection", this::exportSelection)).fillX().height(20);
-        content.add(Controls.newTextButton("Paste selection", this::importSelection)).fillX().height(20).row();
         status.setWrap(true);
-        content.add(status).width(width).colspan(2).left().row();
-        getButtonTable().defaults().height(22);
+        content.add(status).width(width).colspan(columns).left().row();
         // Keep Apply in the content table: invalid selections must not dismiss the dialog.
-        content.add(Controls.newTextButton("Apply", this::applySelection)).fillX().height(22);
-        content.add(Controls.newTextButton("Cancel", cancel)).fillX().height(22).row();
+        addAction(content, "Copy selection", this::exportSelection, 1);
+        addAction(content, "Paste selection", this::importSelection, 2);
+        addAction(content, "Apply", this::applySelection, 3);
+        addAction(content, "Cancel", cancel, 4);
         refresh();
+    }
+
+    private void addAction(Table content, String name, Runnable action, int position) {
+        content.add(Controls.newTextButton(name, action)).width(width / columns - 2).height(20);
+        if (position % columns == 0) content.row();
     }
 
     private void loadBlocks() {
@@ -185,7 +194,7 @@ public final class CampaignUniverseDialog extends Dialog {
 
     private void updateSummary() {
         summary.setText(selected.size() + " sets selected; base: " + preset);
-        int unavailable = 0;
+        List<String> unavailable = new ArrayList<>();
         Set<String> generationExcluded = new TreeSet<>();
         String[] restrictions = Config.instance().getPlaneConfigData().restrictedEditions;
         if (restrictions != null) java.util.Collections.addAll(generationExcluded, restrictions);
@@ -194,10 +203,11 @@ public final class CampaignUniverseDialog extends Dialog {
             for (var chapter : realm.chapters)
                 for (String code : chapter.editions)
                     if (!selected.contains(code) || generationExcluded.contains(code)) enabled = false;
-            if (!enabled) unavailable++;
+            if (!enabled) unavailable.add(realm.name);
         }
-        status.setText(unavailable == 0 ? "All configured historical realms included."
-                : unavailable + " historical realms unavailable with this pool.");
+        status.setText(unavailable.isEmpty() ? "All historical realms included."
+                : unavailable.size() + " historical realms unavailable.");
+        // Mixed promo editions (especially Secret Lair) cannot be split by an edition toggle.
     }
 
     private CampaignSetup.UniverseSelection selection() {

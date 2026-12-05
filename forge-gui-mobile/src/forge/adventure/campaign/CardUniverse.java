@@ -15,7 +15,7 @@ import java.util.*;
 
 /** Fixed campaign rules. No reference to a rotating format survives capture. */
 public final class CardUniverse implements SaveFileContent {
-    private static final Set<String> ANTE = Set.of("Amulet of Quoz", "Bronze Tablet", "Contract from Below",
+    static final Set<String> ANTE = Set.of("Amulet of Quoz", "Bronze Tablet", "Contract from Below",
             "Darkpact", "Demonic Attorney", "Jeweled Bird", "Rebirth", "Tempest Efreet", "Timmerian Fiends");
     private String campaignId = "", preset = "", capturedOn = "";
     private final Set<String> editions = new TreeSet<>(), names = new TreeSet<>(), banned = new TreeSet<>(),
