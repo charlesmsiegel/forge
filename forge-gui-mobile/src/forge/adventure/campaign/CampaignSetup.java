@@ -14,6 +14,25 @@ public final class CampaignSetup {
         if (preset != null && !preset.isBlank()) { copy.universe.preset = preset; copy.universe.allowedEditions = new String[0]; }
         return copy;
     }
+    /** Portable new-game selection; the actual universe is captured into the save. */
+    public static final class UniverseSelection {
+        public String preset = "Custom";
+        public String[] editions = new String[0];
+        public boolean restoreAnteCards = true;
+        public boolean includeUnreleased;
+    }
+
+    public static CampaignConfig withSelection(CampaignConfig source, String preset, UniverseSelection selection) {
+        if (selection == null) return withPreset(source, preset);
+        if (selection.editions == null || selection.editions.length == 0)
+            throw new IllegalArgumentException("Select at least one edition.");
+        CampaignConfig copy = withPreset(source, selection.preset == null ? "Custom" : selection.preset);
+        copy.universe.allowedEditions = selection.editions.clone();
+        copy.universe.restoreAnteCards = selection.restoreAnteCards;
+        copy.universe.includeUnreleased = selection.includeUnreleased;
+        return copy;
+    }
+
     private static int limit(PaperCard card, CampaignConfig config, CardUniverse universe) {
         return card.getRules().getType().isBasicLand() ? Integer.MAX_VALUE
                 : universe.isRestricted(card.getName()) ? config.player.restrictedCopyLimit : config.player.ordinaryCopyLimit;

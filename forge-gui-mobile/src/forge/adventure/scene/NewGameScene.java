@@ -57,6 +57,7 @@ public class NewGameScene extends MenuScene {
     private DialogData modeSummary;
     private final Random rand = new Random();
     private String campaignPreset;
+    private forge.adventure.campaign.CampaignSetup.UniverseSelection campaignSelection;
     private String originalEditionLabelText;
     private Array<String> originalEditionNames;
 
@@ -335,14 +336,30 @@ public class NewGameScene extends MenuScene {
             String choice = choices[i];
             dialog.getContentTable().add(Controls.newTextButton(choice, () -> {
                 campaignPreset = choice.equals("Plane default") ? null : choice;
+                campaignSelection = null;
                 com.github.tommyettinger.textra.TextraButton button = ui.findActor("campaignFormat");
                 button.setText(campaignPreset == null ? "Universe: Default" : "Universe: " + campaignPreset);
                 removeDialog();
             })).width(Forge.isLandscapeMode() ? 150 : 108).height(22).pad(2);
         }
+        dialog.getContentTable().row();
+        dialog.getContentTable().add(Controls.newTextButton("Customize card pool", () -> {
+            removeDialog();
+            chooseCustomUniverse();
+        })).colspan(2).height(22).fillX().pad(2);
         dialog.getButtonTable().defaults().height(22);
         dialog.button(Controls.newTextButton("Back", this::removeDialog));
         showDialog(dialog);
+    }
+
+    private void chooseCustomUniverse() {
+        var editor = new CampaignUniverseDialog(campaignPreset, campaignSelection, choice -> {
+            campaignSelection = choice;
+            com.github.tommyettinger.textra.TextraButton button = ui.findActor("campaignFormat");
+            button.setText("Universe: Custom (" + choice.editions.length + ")");
+            removeDialog();
+        }, this::removeDialog);
+        showDialog(editor);
     }
 
     boolean started = false;
@@ -365,7 +382,7 @@ public class NewGameScene extends MenuScene {
                     getStartingColor(),
                     Config.instance().getConfigData().difficulties[difficulty.getCurrentIndex()],
                     modes.get(mode.getCurrentIndex()), colorId.getCurrentIndex(),
-                    getStartingEdition(), 0, campaignPreset);
+                    getStartingEdition(), 0, campaignPreset, campaignSelection);
             GamePlayerUtil.getGuiPlayer().setName(selectedName.getText());
             SoundSystem.instance.changeBackgroundTrack();
             WorldStage.getInstance().enterSpawnPOI();
@@ -417,7 +434,7 @@ public class NewGameScene extends MenuScene {
                     getStartingColor(),
                     Config.instance().getConfigData().difficulties[difficulty.getCurrentIndex()],
                     modes.get(mode.getCurrentIndex()), colorId.getCurrentIndex(),
-                    getStartingEdition(), 0, campaignPreset);
+                    getStartingEdition(), 0, campaignPreset, campaignSelection);
             GamePlayerUtil.getGuiPlayer().setName(selectedName.getText());
             Forge.switchScene(GameScene.instance());
         }
